@@ -144,7 +144,11 @@ enum SystemChannel {
     let parent = url.deletingLastPathComponent().resolvingSymlinksInPath().path
     let isLink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) ?? true
     let isAllowed = parent == "/Applications" ? isUninstallable(url) : parent.hasPrefix(home + "/")
-    guard isAllowed, !isLink else {
+    // Never this app, nor a folder that holds it.
+    let own = Bundle.main.bundleURL.resolvingSymlinksInPath().path.lowercased() + "/"
+    let target = URL(fileURLWithPath: parent).appendingPathComponent(url.lastPathComponent).path.lowercased() + "/"
+    let isOwn = own.hasPrefix(target) || target.hasPrefix(own)
+    guard isAllowed, !isLink, !isOwn else {
       return FlutterError(code: "refused", message: nil, details: nil)
     }
     do {
