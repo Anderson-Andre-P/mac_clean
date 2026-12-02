@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/strings/failure_strings.dart';
 import '../../../../core/finder/reveal_button.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -126,11 +127,11 @@ class SpaceMapPage extends StatelessWidget {
       ],
       if (state.status == SpaceMapStatus.failure)
         Text(
-          '${SpaceMapStrings.failureTitle}. ${state.failure?.message ?? ''}',
+          '${SpaceMapStrings.failureTitle}. ${FailureStrings.of(state.failure)}',
           style: body,
         ),
       if (state.status == SpaceMapStatus.ready && state.entries.isEmpty)
-        const AppEmptyView(
+        AppEmptyView(
           icon: Icons.folder_open,
           title: SpaceMapStrings.emptyTitle,
           message: SpaceMapStrings.emptyMessage,
@@ -179,7 +180,7 @@ class _EntryRow extends StatelessWidget {
         AppRowColumn(
           width: AppSizes.columnBadge,
           child: entry.partial
-              ? const AppBadge(label: SpaceMapStrings.partial)
+              ? AppBadge(label: SpaceMapStrings.partial)
               : null,
         ),
         AppRowColumn(

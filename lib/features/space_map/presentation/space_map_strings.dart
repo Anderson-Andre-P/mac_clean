@@ -1,23 +1,23 @@
-/// User-facing copy of the space map (pt-BR).
+import '../../../core/l10n/l10n.dart';
+
+/// User-facing copy of the space map.
 abstract final class SpaceMapStrings {
-  static const title = 'Mapa de espaço';
-  static const hint =
-      'Veja o que ocupa sua pasta. Esta tela só mostra; nada é removido aqui.';
-  static const search = 'Buscar por nome ou extensão nesta pasta';
-  static const noMatch = 'Nada com esse nome nesta pasta.';
-  static const start = 'Analisar';
-  static const back = 'Voltar';
-  static const measuringTitle = 'Mapeamento em andamento';
-  static const measuringMessage =
-      'Medindo o tamanho de cada pasta. Nada é removido.';
+  static String get title => L10n.current.spaceMapTitle;
+  static String get hint => L10n.current.spaceMapHint;
+  static String get search => L10n.current.spaceMapSearch;
+  static String get noMatch => L10n.current.spaceMapNoMatch;
+  static String get start => L10n.current.spaceMapStart;
+  static String get back => L10n.current.spaceMapBack;
+  static String get measuringTitle => L10n.current.spaceMapMeasuringTitle;
+  static String get measuringMessage => L10n.current.spaceMapMeasuringMessage;
   static String progress(int done, int total) =>
-      '$done de $total itens medidos';
-  static const stop = 'Parar e ver o que já foi medido';
-  static const notMeasured = 'Não medido';
-  static const partial = 'Parcial';
-  static const home = 'Sua pasta';
-  static const emptyTitle = 'Pasta vazia';
-  static const emptyMessage = 'Não há nada aqui.';
-  static const failureTitle = 'Não foi possível abrir';
-  static const open = 'Abrir';
+      L10n.current.spaceMapProgress(done, total);
+  static String get stop => L10n.current.spaceMapStop;
+  static String get notMeasured => L10n.current.spaceMapNotMeasured;
+  static String get partial => L10n.current.spaceMapPartial;
+  static String get home => L10n.current.spaceMapHome;
+  static String get emptyTitle => L10n.current.spaceMapEmptyTitle;
+  static String get emptyMessage => L10n.current.spaceMapEmptyMessage;
+  static String get failureTitle => L10n.current.spaceMapFailureTitle;
+  static String get open => L10n.current.spaceMapOpen;
 }
