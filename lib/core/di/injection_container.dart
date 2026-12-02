@@ -6,10 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/apps/apps_feature.dart';
 import '../../features/cleanup/cleanup_feature.dart';
 import '../dev_mode/dev_mode_bloc.dart';
+import '../folders/folders_bloc.dart';
+import '../folders/folders_store.dart';
 import '../logging/app_logger.dart';
 import '../logging/debug_app_logger.dart';
 import '../storage/prefs/preferences_storage.dart';
 import '../system/disk_scanner.dart';
+import '../system/git_probe.dart';
 import '../system/safe_trash.dart';
 import '../system/system_gateway.dart';
 import '../theme/mode/theme_mode_bloc.dart';
@@ -30,9 +33,17 @@ Future<void> setupDependencies() async {
     ..registerLazySingleton(() => ThemeModeBloc(sl()))
     ..registerLazySingleton(() => DevModeBloc(sl()))
     // Without a trustworthy HOME the guard refuses every path.
-    ..registerSingleton(PathGuard(home: Platform.environment['HOME'] ?? ''))
+    ..registerSingleton(FoldersStore(SharedPreferencesStorage(prefs)))
+    ..registerSingleton(
+      PathGuard(
+        home: Platform.environment['HOME'] ?? '',
+        protectedPaths: sl<FoldersStore>().protected,
+      ),
+    )
     ..registerSingleton(const DiskScanner())
     ..registerSingleton<SystemGateway>(const MethodChannelSystemGateway())
+    ..registerSingleton(const GitProbe())
+    ..registerLazySingleton(() => FoldersBloc(sl(), sl()))
     ..registerLazySingleton(
       () => SafeTrash(guard: sl(), scanner: sl(), system: sl()),
     );

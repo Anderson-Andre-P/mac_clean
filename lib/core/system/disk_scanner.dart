@@ -3,7 +3,12 @@ import 'dart:io';
 import '../utils/path_guard.dart';
 
 /// What a folder walk found.
-typedef TreeInfo = ({int sizeBytes, bool hasProtected, bool unreadable});
+typedef TreeInfo = ({
+  int sizeBytes,
+  bool hasProtected,
+  bool hasSecret,
+  bool unreadable,
+});
 
 /// Reads the file system without ever following symbolic links (RNF05).
 final class DiskScanner {
@@ -48,17 +53,29 @@ final class DiskScanner {
         return (
           sizeBytes: await File(path).length(),
           hasProtected: PathGuard.isProtectedName(path.split('/').last),
+          hasSecret: PathGuard.isSecretName(path.split('/').last),
           unreadable: false,
         );
       } on FileSystemException {
-        return (sizeBytes: 0, hasProtected: false, unreadable: true);
+        return (
+          sizeBytes: 0,
+          hasProtected: false,
+          hasSecret: false,
+          unreadable: true,
+        );
       }
     }
     if (type != FileSystemEntityType.directory) {
-      return (sizeBytes: 0, hasProtected: false, unreadable: true);
+      return (
+        sizeBytes: 0,
+        hasProtected: false,
+        hasSecret: false,
+        unreadable: true,
+      );
     }
     var size = 0;
     var hasProtected = PathGuard.isProtectedName(path.split('/').last);
+    var hasSecret = PathGuard.isSecretName(path.split('/').last);
     var unreadable = false;
     final pending = [Directory(path)];
     while (pending.isNotEmpty) {
@@ -68,6 +85,7 @@ final class DiskScanner {
           if (PathGuard.isProtectedName(e.path.split('/').last)) {
             hasProtected = true;
           }
+          if (PathGuard.isSecretName(e.path.split('/').last)) hasSecret = true;
           if (e is Directory) pending.add(e);
           if (e is File) {
             try {
@@ -84,8 +102,37 @@ final class DiskScanner {
     return (
       sizeBytes: size,
       hasProtected: hasProtected,
+      hasSecret: hasSecret,
       unreadable: unreadable,
     );
+  }
+
+  /// Every folder from [root] down, with its direct children. Links are left
+  /// out; [enter] says which subfolders to go into.
+  Stream<(String folder, List<FileSystemEntity> children)> walk(
+    String root, {
+    required bool Function(String path, List<FileSystemEntity> siblings) enter,
+    bool Function()? shouldStop,
+  }) async* {
+    if (!await _isDirectory(root)) return;
+    final pending = [root];
+    while (pending.isNotEmpty) {
+      if (shouldStop?.call() ?? false) return;
+      final folder = pending.removeLast();
+      final List<FileSystemEntity> children;
+      try {
+        children = await Directory(folder)
+            .list(followLinks: false)
+            .where((e) => e is! Link)
+            .toList();
+      } on FileSystemException {
+        continue;
+      }
+      yield (folder, children);
+      for (final child in children.whereType<Directory>()) {
+        if (enter(child.path, children)) pending.add(child.path);
+      }
+    }
   }
 
   /// False when [path] is, or is reached through, a symbolic link.

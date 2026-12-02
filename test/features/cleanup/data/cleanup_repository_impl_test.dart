@@ -35,6 +35,15 @@ class _FakeSystem implements SystemGateway {
       names.any(running.contains);
 
   @override
+  Future<String?> pickFolder() async => null;
+
+  @override
+  Future<bool> hasFullDiskAccess() async => false;
+
+  @override
+  Future<void> openPrivacySettings() async {}
+
+  @override
   Future<DiskCapacity> diskSpace() async => (total: 100, free: 40);
 
   @override

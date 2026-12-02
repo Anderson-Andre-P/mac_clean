@@ -20,15 +20,22 @@ class SafeTrash {
 
   /// Moves user data at [path]; `null` means it was moved. [owners] are the
   /// bundle ids that must be closed; [processes], names that must have ended.
+  ///
+  /// [generated] folders may hold lock files of downloaded packages, but never
+  /// source control or keys. [check] is one more condition of the caller.
   Future<SkipReason?> move(
     String path, {
     List<String> owners = const [],
     List<String> processes = const [],
+    bool generated = false,
+    Future<bool> Function()? check,
   }) => _move(path, owners, processes: processes, () async {
     if (!_guard.canRemove(path)) return false;
     if (!await _scanner.isUnlinked(path, _guard.home)) return false;
     final info = await _scanner.inspect(path);
-    return !info.hasProtected && !info.unreadable;
+    if (info.unreadable) return false;
+    if (generated ? info.hasSecret : info.hasProtected) return false;
+    return check == null || await check();
   });
 
   /// Moves an app the user installed. Its contents are the vendor's, so they

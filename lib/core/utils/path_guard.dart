@@ -42,23 +42,27 @@ final class PathGuard {
     'Library/Developer',
   ];
 
-  static const _protectedNames = {
-    '.git',
+  static const _secretNames = {'.git', 'local.properties', 'key.properties'};
+
+  static const _lockNames = {
     'pubspec.lock',
     'package-lock.json',
     'yarn.lock',
     'pnpm-lock.yaml',
     'podfile.lock',
-    'local.properties',
-    'key.properties',
   };
 
   static const _protectedSuffixes = ['.jks', '.keystore'];
 
   /// Source control, lock files and signing keys are always red.
-  static bool isProtectedName(String name) {
+  static bool isProtectedName(String name) =>
+      isSecretName(name) || _lockNames.contains(name.toLowerCase());
+
+  /// Source control and keys: not even inside a generated folder. Lock files
+  /// there belong to downloaded packages.
+  static bool isSecretName(String name) {
     final lower = name.toLowerCase();
-    return _protectedNames.contains(lower) ||
+    return _secretNames.contains(lower) ||
         _protectedSuffixes.any(lower.endsWith);
   }
 

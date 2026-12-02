@@ -31,6 +31,15 @@ abstract interface class SystemGateway {
   /// Apps in the applications folders.
   Future<List<NativeApp>> installedApps();
 
+  /// A folder chosen in the macOS picker; `null` when cancelled.
+  Future<String?> pickFolder();
+
+  /// Whether the app can read the whole disk.
+  Future<bool> hasFullDiskAccess();
+
+  /// Opens Full Disk Access in System Settings.
+  Future<void> openPrivacySettings();
+
   /// Shows the Trash in Finder; never empties it.
   Future<void> openTrash();
 }
@@ -136,5 +145,25 @@ final class MethodChannelSystemGateway implements SystemGateway {
       );
     }
     return null;
+  }
+
+  @override
+  Future<String?> pickFolder() => _invoke<String>('pickFolder');
+
+  @override
+  Future<bool> hasFullDiskAccess() async =>
+      await _invoke<bool>('hasFullDiskAccess') ?? false;
+
+  @override
+  Future<void> openPrivacySettings() => _invoke<void>('openPrivacySettings');
+
+  Future<T?> _invoke<T>(String method) async {
+    try {
+      return await _channel.invokeMethod<T>(method);
+    } on PlatformException catch (error) {
+      throw StorageException('$method failed', cause: error);
+    } on MissingPluginException catch (error) {
+      throw StorageException('$method is unavailable', cause: error);
+    }
   }
 }
