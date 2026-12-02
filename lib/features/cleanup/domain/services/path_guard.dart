@@ -60,7 +60,9 @@ final class PathGuard {
       protectedPaths.any((p) => _isSameOrInside(path, p));
 
   bool canRemove(String path) {
-    if (!_isNormalized(path) || !_isInside(path, home)) return false;
+    if (!_isTrustedHome || !_isNormalized(path) || !_isInside(path, home)) {
+      return false;
+    }
     final relative = path.substring(home.length + 1);
     final segments = relative.split('/');
     if (segments.length < 2) return false;
@@ -71,6 +73,10 @@ final class PathGuard {
       (p) => _isSameOrInside(path, p) || _isSameOrInside(p, path),
     );
   }
+
+  /// An empty or too short home would turn the allow-list into the whole disk.
+  bool get _isTrustedHome =>
+      _isNormalized(home) && home.substring(1).split('/').length >= 2;
 
   static bool _isNormalized(String path) =>
       path.startsWith('/') &&

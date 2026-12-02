@@ -69,6 +69,24 @@ void main() {
     });
   });
 
+  group('a home it cannot trust', () {
+    for (final home in [
+      '',
+      '/',
+      '/Users',
+      'Users/ana',
+      '/Users/ana/',
+      '/a/../b',
+    ]) {
+      test('"$home" refuses everything', () {
+        final guard = PathGuard(home: home);
+        expect(guard.canRemove('$home/Library/Caches/a'), isFalse);
+        expect(guard.canRemove('/Users/ana/Library/Caches/a'), isFalse);
+        expect(guard.canRemove('/System/Library/a'), isFalse);
+      });
+    }
+  });
+
   group('accepts', () {
     for (final path in [
       '/Users/ana/Library/Caches/com.app',
