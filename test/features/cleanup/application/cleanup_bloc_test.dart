@@ -14,7 +14,9 @@ import 'package:mac_clean/core/utils/risk_level.dart';
 import 'package:mac_clean/features/cleanup/domain/entities/scan_result.dart';
 import 'package:mac_clean/features/cleanup/domain/repositories/cleanup_repository.dart';
 import 'package:mac_clean/features/cleanup/domain/usecases/clean_items.dart';
+import 'package:mac_clean/features/cleanup/domain/usecases/get_disabled_categories.dart';
 import 'package:mac_clean/features/cleanup/domain/usecases/get_disk_space.dart';
+import 'package:mac_clean/features/cleanup/domain/usecases/set_disabled_categories.dart';
 import 'package:mac_clean/features/cleanup/domain/usecases/open_trash.dart';
 import 'package:mac_clean/features/cleanup/domain/usecases/scan_disk.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +27,10 @@ class MockScanDisk extends Mock implements ScanDisk {}
 class MockCleanItems extends Mock implements CleanItems {}
 
 class MockGetDiskSpace extends Mock implements GetDiskSpace {}
+
+class MockGetDisabledCategories extends Mock implements GetDisabledCategories {}
+
+class MockSetDisabledCategories extends Mock implements SetDisabledCategories {}
 
 class MockOpenTrash extends Mock implements OpenTrash {}
 
@@ -56,12 +62,15 @@ void main() {
   late MockCleanItems clean;
   late MockGetDiskSpace getDisk;
   late MockOpenTrash openTrash;
+  late MockGetDisabledCategories getDisabled;
+  late MockSetDisabledCategories setDisabled;
 
   setUpAll(() {
     registerFallbackValue(
       ScanParams(categories: const {}, cancellation: ScanCancellation()),
     );
     registerFallbackValue(const NoParams());
+    registerFallbackValue(<CleanCategory>{});
   });
 
   setUp(() {
@@ -69,6 +78,10 @@ void main() {
     clean = MockCleanItems();
     getDisk = MockGetDiskSpace();
     openTrash = MockOpenTrash();
+    getDisabled = MockGetDisabledCategories();
+    setDisabled = MockSetDisabledCategories();
+    when(() => getDisabled(any())).thenAnswer((_) async => const Success({}));
+    when(() => setDisabled(any())).thenAnswer((_) async => const Success(null));
     when(() => getDisk(any())).thenAnswer((_) async => const Success(disk));
     when(() => openTrash(any())).thenAnswer((_) async => const Success(null));
   });
@@ -78,6 +91,8 @@ void main() {
     cleanItems: clean,
     getDiskSpace: getDisk,
     openTrash: openTrash,
+    getDisabled: getDisabled,
+    setDisabled: setDisabled,
   );
 
   CleanupState review(List<CleanItem> items, Set<CleanItem> selected) =>
@@ -136,6 +151,8 @@ void main() {
         cleanItems: clean,
         getDiskSpace: getDisk,
         openTrash: openTrash,
+        getDisabled: getDisabled,
+        setDisabled: setDisabled,
       ),
       act: (b) => b.add(const CleanupScanRequested()),
       expect: () => const [
@@ -295,4 +312,45 @@ void main() {
     act: (b) => b.add(const CleanupClosed()),
     expect: () => [const CleanupState(disk: disk)],
   );
+
+  group('categories', () {
+    CleanupBloc build() => CleanupBloc(
+      scanDisk: scan,
+      cleanItems: clean,
+      getDiskSpace: getDisk,
+      openTrash: openTrash,
+      getDisabled: getDisabled,
+      setDisabled: setDisabled,
+    );
+
+    blocTest<CleanupBloc, CleanupState>(
+      'a category turned off is kept off and not scanned',
+      setUp: () => when(() => scan(any())).thenAnswer(
+        (_) async => const Success(ScanResult(items: [], unreadable: [])),
+      ),
+      build: build,
+      act: (b) => b
+        ..add(const CleanupCategoryEnabled(CleanCategory.logs, enabled: false))
+        ..add(const CleanupScanRequested()),
+      wait: const Duration(milliseconds: 10),
+      verify: (b) {
+        verify(() => setDisabled({CleanCategory.logs})).called(1);
+        final params =
+            verify(() => scan(captureAny())).captured.single as ScanParams;
+        expect(params.categories, {
+          CleanCategory.appCaches,
+          CleanCategory.browserCaches,
+        });
+        expect(b.state.disabled, {CleanCategory.logs});
+      },
+    );
+
+    blocTest<CleanupBloc, CleanupState>(
+      'with everything off nothing is scanned',
+      build: build,
+      seed: () => CleanupState(disabled: CleanupScope.mac.categories),
+      act: (b) => b.add(const CleanupScanRequested()),
+      expect: () => isEmpty,
+    );
+  });
 }

@@ -143,6 +143,16 @@ void main() {
     verify(() => bloc.add(const CleanupScanRequested())).called(1);
   });
 
+  testWidgets('categories can be turned off', (t) async {
+    await pump(t, const CleanupState(disabled: {CleanCategory.logs}));
+    await t.tap(find.byKey(CleanupKeys.enable(CleanCategory.logs)));
+    verify(
+      () => bloc.add(
+        const CleanupCategoryEnabled(CleanCategory.logs, enabled: true),
+      ),
+    ).called(1);
+  });
+
   testBothThemes('splits the disk by part', (t, dark) async {
     await pump(
       t,

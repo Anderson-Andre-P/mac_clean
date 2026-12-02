@@ -11,6 +11,7 @@ abstract final class CleanupKeys {
   static const cleanAll = ValueKey('cleanup-clean-all');
   static Key cleanCategory(CleanCategory c) =>
       ValueKey('cleanup-clean-${c.name}');
+  static Key enable(CleanCategory c) => ValueKey('cleanup-enable-${c.name}');
   static Key expand(CleanCategory c) => ValueKey('cleanup-expand-${c.name}');
   static Key check(CleanCategory c) => ValueKey('cleanup-check-${c.name}');
   static Key checkItem(CleanItem i) => ValueKey('cleanup-check-${i.path}');

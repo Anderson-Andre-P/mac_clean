@@ -10,6 +10,17 @@ sealed class CleanupEvent extends Equatable {
   List<Object?> get props => const [];
 }
 
+/// Includes or leaves out a category in the next scans.
+final class CleanupCategoryEnabled extends CleanupEvent {
+  const CleanupCategoryEnabled(this.category, {required this.enabled});
+
+  final CleanCategory category;
+  final bool enabled;
+
+  @override
+  List<Object?> get props => [category, enabled];
+}
+
 /// The screen opened: read the disk capacity.
 final class CleanupStarted extends CleanupEvent {
   const CleanupStarted();

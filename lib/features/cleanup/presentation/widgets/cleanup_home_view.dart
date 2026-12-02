@@ -7,6 +7,7 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_chip.dart';
 import '../../../../core/widgets/app_icon_box.dart';
 import '../../application/cleanup_bloc.dart';
 import '../cleanup_keys.dart';
@@ -57,15 +58,42 @@ class CleanupHomeView extends StatelessWidget {
                         color: c.textSecondary,
                       ),
                     ),
-                    SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.lg),
+                    // A scope with one category has nothing to choose.
+                    if (state.scope.categories.length > 1) ...[
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          for (final category in state.scope.categories)
+                            AppChip(
+                              key: CleanupKeys.enable(category),
+                              label: CleanupStrings.category(category),
+                              selected: state.activeCategories.contains(
+                                category,
+                              ),
+                              onSelected: (enabled) =>
+                                  context.read<CleanupBloc>().add(
+                                    CleanupCategoryEnabled(
+                                      category,
+                                      enabled: enabled,
+                                    ),
+                                  ),
+                            ),
+                        ],
+                      ),
+                      SizedBox(height: AppSpacing.lg),
+                    ],
                     AppButton(
                       key: CleanupKeys.scan,
                       label: CleanupStrings.scan,
                       icon: Icons.search,
                       expanded: false,
-                      onPressed: () => context.read<CleanupBloc>().add(
-                        const CleanupScanRequested(),
-                      ),
+                      onPressed: state.activeCategories.isEmpty
+                          ? null
+                          : () => context.read<CleanupBloc>().add(
+                              const CleanupScanRequested(),
+                            ),
                     ),
                   ],
                 ),

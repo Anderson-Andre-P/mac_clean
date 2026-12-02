@@ -4,7 +4,9 @@ import '../../../core/error/result.dart';
 import '../../../core/usecase/usecase.dart';
 import '../domain/repositories/cleanup_repository.dart';
 import '../domain/usecases/clean_items.dart';
+import '../domain/usecases/get_disabled_categories.dart';
 import '../domain/usecases/get_disk_space.dart';
+import '../domain/usecases/set_disabled_categories.dart';
 import '../domain/usecases/open_trash.dart';
 import '../domain/usecases/scan_disk.dart';
 import 'cleanup_event.dart';
@@ -21,9 +23,12 @@ class CleanupBloc extends Bloc<CleanupEvent, CleanupState> {
     required this._cleanItems,
     required this._getDiskSpace,
     required this._openTrash,
+    required this._getDisabled,
+    required this._setDisabled,
     CleanupScope scope = CleanupScope.mac,
   }) : super(CleanupState(scope: scope)) {
-    on<CleanupStarted>((event, emit) => _refreshDisk(emit));
+    on<CleanupStarted>(_onStarted);
+    on<CleanupCategoryEnabled>(_onCategoryEnabled);
     on<CleanupScanRequested>(_onScan);
     on<CleanupScanCancelled>((event, emit) => _cancellation?.cancel());
     on<CleanupItemToggled>(_onItemToggled);
@@ -38,12 +43,37 @@ class CleanupBloc extends Bloc<CleanupEvent, CleanupState> {
   final CleanItems _cleanItems;
   final GetDiskSpace _getDiskSpace;
   final OpenTrash _openTrash;
+  final GetDisabledCategories _getDisabled;
+  final SetDisabledCategories _setDisabled;
 
   ScanCancellation? _cancellation;
 
   bool get _isBusy =>
       state.status == CleanupStatus.scanning ||
       state.status == CleanupStatus.cleaning;
+
+  Future<void> _onStarted(
+    CleanupStarted event,
+    Emitter<CleanupState> emit,
+  ) async {
+    final disabled = await _getDisabled(const NoParams());
+    if (disabled case Success(:final value) when value.isNotEmpty) {
+      emit(state.copyWith(disabled: value));
+    }
+    await _refreshDisk(emit);
+  }
+
+  Future<void> _onCategoryEnabled(
+    CleanupCategoryEnabled event,
+    Emitter<CleanupState> emit,
+  ) async {
+    if (_isBusy) return;
+    final disabled = event.enabled
+        ? state.disabled.difference({event.category})
+        : {...state.disabled, event.category};
+    emit(state.copyWith(disabled: disabled));
+    await _setDisabled(disabled);
+  }
 
   Future<void> _refreshDisk(Emitter<CleanupState> emit) async {
     final result = await _getDiskSpace(const NoParams());
@@ -54,31 +84,23 @@ class CleanupBloc extends Bloc<CleanupEvent, CleanupState> {
     CleanupScanRequested event,
     Emitter<CleanupState> emit,
   ) async {
-    if (_isBusy) return;
+    if (_isBusy || state.activeCategories.isEmpty) return;
     final cancellation = _cancellation = ScanCancellation();
-    emit(
-      CleanupState(
-        scope: state.scope,
-        status: CleanupStatus.scanning,
-        disk: state.disk,
-      ),
-    );
+    emit(state.restarted(status: CleanupStatus.scanning));
     final result = await _scanDisk(
       ScanParams(
-        categories: state.scope.categories,
+        categories: state.activeCategories,
         cancellation: cancellation,
         onItem: (item) => emit(state.copyWith(items: [...state.items, item])),
       ),
     );
     switch (result) {
       case Success(:final value) when value.cancelled:
-        emit(CleanupState(scope: state.scope, disk: state.disk));
+        emit(state.restarted());
       case Success(:final value):
         emit(
-          CleanupState(
-            scope: state.scope,
+          state.restarted(
             status: CleanupStatus.review,
-            disk: state.disk,
             items: [...value.items]
               ..sort((a, b) => b.sizeBytes.compareTo(a.sizeBytes)),
             selected: {
@@ -89,14 +111,7 @@ class CleanupBloc extends Bloc<CleanupEvent, CleanupState> {
           ),
         );
       case ResultFailure(:final failure):
-        emit(
-          CleanupState(
-            scope: state.scope,
-            status: CleanupStatus.failure,
-            disk: state.disk,
-            failure: failure,
-          ),
-        );
+        emit(state.restarted(status: CleanupStatus.failure, failure: failure));
     }
   }
 
@@ -167,7 +182,7 @@ class CleanupBloc extends Bloc<CleanupEvent, CleanupState> {
 
   void _onClosed(CleanupClosed event, Emitter<CleanupState> emit) {
     if (_isBusy) return;
-    emit(CleanupState(scope: state.scope, disk: state.disk));
+    emit(state.restarted());
   }
 
   @override

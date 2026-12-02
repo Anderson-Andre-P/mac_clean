@@ -30,6 +30,7 @@ final class CleanupState extends Equatable {
     this.scope = CleanupScope.mac,
     this.status = CleanupStatus.idle,
     this.disk,
+    this.disabled = const {},
     this.items = const [],
     this.selected = const {},
     this.unreadable = const [],
@@ -40,6 +41,9 @@ final class CleanupState extends Equatable {
   final CleanupScope scope;
   final CleanupStatus status;
   final DiskSpace? disk;
+
+  /// Categories the user turned off.
+  final Set<CleanCategory> disabled;
   final List<CleanItem> items;
 
   /// Paths of the selected items.
@@ -47,6 +51,9 @@ final class CleanupState extends Equatable {
   final List<String> unreadable;
   final CleanReport? report;
   final Failure? failure;
+
+  Set<CleanCategory> get activeCategories =>
+      scope.categories.difference(disabled);
 
   List<CleanItem> get selectedItems => [
     for (final item in items)
@@ -70,9 +77,28 @@ final class CleanupState extends Equatable {
   static int bytesOf(List<CleanItem> items) =>
       items.fold(0, (sum, item) => sum + item.sizeBytes);
 
+  /// A new step of the flow: keeps only what outlives it.
+  CleanupState restarted({
+    CleanupStatus status = CleanupStatus.idle,
+    List<CleanItem> items = const [],
+    Set<String> selected = const {},
+    List<String> unreadable = const [],
+    Failure? failure,
+  }) => CleanupState(
+    scope: scope,
+    disk: disk,
+    disabled: disabled,
+    status: status,
+    items: items,
+    selected: selected,
+    unreadable: unreadable,
+    failure: failure,
+  );
+
   CleanupState copyWith({
     CleanupStatus? status,
     DiskSpace? disk,
+    Set<CleanCategory>? disabled,
     List<CleanItem>? items,
     Set<String>? selected,
     List<String>? unreadable,
@@ -82,6 +108,7 @@ final class CleanupState extends Equatable {
     scope: scope,
     status: status ?? this.status,
     disk: disk ?? this.disk,
+    disabled: disabled ?? this.disabled,
     items: items ?? this.items,
     selected: selected ?? this.selected,
     unreadable: unreadable ?? this.unreadable,
@@ -94,6 +121,7 @@ final class CleanupState extends Equatable {
     scope,
     status,
     disk,
+    disabled,
     items,
     selected,
     unreadable,
