@@ -16,8 +16,8 @@ class MainFlutterWindow: NSWindow {
   }
 }
 
-/// Native side of `SystemGateway` (lib/features/cleanup/data/datasources).
-/// Only what Dart cannot do: the Trash and the list of open apps.
+/// Native side of `SystemGateway` (lib/core/system). Only what Dart cannot do:
+/// the Trash, open and installed apps, and disk capacity.
 enum SystemChannel {
   static func register(with messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "mac_clean/system", binaryMessenger: messenger)
@@ -56,20 +56,65 @@ enum SystemChannel {
         } else {
           result(FlutterError(code: "failed", message: nil, details: nil))
         }
+      case "installedApps":
+        DispatchQueue.global(qos: .userInitiated).async {
+          let apps = installedApps()
+          DispatchQueue.main.async { result(apps) }
+        }
       default:
         result(FlutterMethodNotImplemented)
       }
     }
   }
 
-  /// Second lock, independent of Dart: strictly inside the home, never a link,
-  /// and always the Trash — there is no permanent removal here.
+  /// Bundles directly inside the applications folders. Links are skipped:
+  /// that is how macOS exposes Safari.
+  private static func installedApps() -> [[String: Any]] {
+    let manager = FileManager.default
+    let folders = [
+      URL(fileURLWithPath: "/Applications"),
+      manager.homeDirectoryForCurrentUser.appendingPathComponent("Applications"),
+    ]
+    var apps: [[String: Any]] = []
+    for folder in folders {
+      let names = (try? manager.contentsOfDirectory(atPath: folder.path)) ?? []
+      for name in names where name.hasSuffix(".app") {
+        let url = folder.appendingPathComponent(name)
+        let isLink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) ?? true
+        guard !isLink, let id = Bundle(url: url)?.bundleIdentifier else { continue }
+        var app: [String: Any] = [
+          "path": url.path,
+          "bundleId": id,
+          "name": String(name.dropLast(4)),
+        ]
+        if let item = MDItemCreateWithURL(kCFAllocatorDefault, url as CFURL),
+          let date = MDItemCopyAttribute(item, kMDItemLastUsedDate) as? Date
+        {
+          app["lastUsedMs"] = Int(date.timeIntervalSince1970 * 1000)
+        }
+        apps.append(app)
+      }
+    }
+    return apps
+  }
+
+  /// Same policy as `PathGuard.isRemovableBundle`, kept on both sides.
+  private static func isUninstallable(_ url: URL) -> Bool {
+    guard url.pathExtension == "app", let id = Bundle(url: url)?.bundleIdentifier?.lowercased()
+    else { return false }
+    if id == Bundle.main.bundleIdentifier?.lowercased() { return false }
+    return id == "com.apple.dt.xcode" || !id.hasPrefix("com.apple.")
+  }
+
+  /// Second lock, independent of Dart: strictly inside the home or an app the
+  /// user installed, never a link, and always the Trash — there is no permanent removal here.
   private static func moveToTrash(_ path: String) -> Any? {
     let home = FileManager.default.homeDirectoryForCurrentUser.resolvingSymlinksInPath().path
     let url = URL(fileURLWithPath: path)
     let parent = url.deletingLastPathComponent().resolvingSymlinksInPath().path
     let isLink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) ?? true
-    guard parent.hasPrefix(home + "/"), !isLink else {
+    let isAllowed = parent == "/Applications" ? isUninstallable(url) : parent.hasPrefix(home + "/")
+    guard isAllowed, !isLink else {
       return FlutterError(code: "refused", message: nil, details: nil)
     }
     do {
