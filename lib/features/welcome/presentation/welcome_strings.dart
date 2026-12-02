@@ -1,11 +1,13 @@
-/// User-facing copy of the first run (pt-BR).
+import '../../../core/l10n/l10n.dart';
+
+/// User-facing copy of the first run.
 abstract final class WelcomeStrings {
-  static const title = 'Boas-vindas ao Mac Clean';
-  static const subtitle = 'Libere espaço com poucos cliques e sem surpresas.';
-  static const points = [
-    'Tudo vai para a Lixeira: você pode restaurar enquanto não a esvaziar.',
-    'Código-fonte, .git e chaves nunca são removidos.',
-    'Nada sai do seu Mac: sem conta, sem internet e sem telemetria.',
+  static String get title => L10n.current.welcomeTitle;
+  static String get subtitle => L10n.current.welcomeSubtitle;
+  static List<String> get points => [
+    L10n.current.welcomePointTrash,
+    L10n.current.welcomePointSafe,
+    L10n.current.welcomePointPrivate,
   ];
-  static const start = 'Começar';
+  static String get start => L10n.current.welcomeStart;
 }

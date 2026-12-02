@@ -54,7 +54,7 @@ class WelcomePage extends StatelessWidget {
             SizedBox(height: AppSpacing.md),
           ],
           SizedBox(height: AppSpacing.lg),
-          const SectionOverline(AccessStrings.title),
+          SectionOverline(AccessStrings.title),
           SizedBox(height: AppSpacing.sm),
           const DiskAccessCard(),
         ],
