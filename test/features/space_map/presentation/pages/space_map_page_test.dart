@@ -2,6 +2,8 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mac_clean/core/finder/finder_bloc.dart';
+import 'package:mac_clean/core/finder/reveal_button.dart';
 import 'package:mac_clean/features/space_map/application/space_map_bloc.dart';
 import 'package:mac_clean/features/space_map/domain/entities/space_entry.dart';
 import 'package:mac_clean/features/space_map/presentation/pages/space_map_page.dart';
@@ -14,6 +16,9 @@ import '../../../../helpers/pump_app.dart';
 
 class MockSpaceMapBloc extends MockBloc<SpaceMapEvent, SpaceMapState>
     implements SpaceMapBloc {}
+
+class MockFinderBloc extends MockBloc<FinderRevealed, int>
+    implements FinderBloc {}
 
 void main() {
   const entries = [
@@ -28,7 +33,12 @@ void main() {
   late MockSpaceMapBloc bloc;
 
   setUpAll(() => registerFallbackValue(const SpaceMapOpened()));
-  setUp(() => bloc = MockSpaceMapBloc());
+  late MockFinderBloc finder;
+  setUpAll(() => registerFallbackValue(const FinderRevealed('/')));
+  setUp(() {
+    bloc = MockSpaceMapBloc();
+    finder = MockFinderBloc();
+  });
 
   Future<void> pump(
     WidgetTester t,
@@ -43,8 +53,11 @@ void main() {
     whenListen(bloc, const Stream<SpaceMapState>.empty(), initialState: state);
     await pumpApp(
       t,
-      BlocProvider<SpaceMapBloc>.value(
-        value: bloc,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<SpaceMapBloc>.value(value: bloc),
+          BlocProvider<FinderBloc>.value(value: finder),
+        ],
         child: const SpaceMapPage(),
       ),
       dark: dark,
@@ -98,6 +111,8 @@ void main() {
     );
     expect(find.text(SpaceMapStrings.partial), findsOneWidget);
     await t.tap(find.byKey(SpaceMapKeys.open('/h/Library')));
+    await t.tap(find.byType(RevealButton).first);
+    verify(() => finder.add(const FinderRevealed('/h/Library'))).called(1);
     await t.tap(find.byKey(SpaceMapKeys.back));
     verifyInOrder([
       () => bloc.add(const SpaceMapOpened()),

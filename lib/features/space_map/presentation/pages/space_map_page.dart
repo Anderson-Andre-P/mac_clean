@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/finder/reveal_button.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -174,6 +175,7 @@ class _EntryRow extends StatelessWidget {
             style: AppTypography.label.copyWith(color: c.textPrimary),
           ),
         ),
+        RevealButton(entry.path),
         AppRowColumn(
           width: AppSizes.columnAction,
           child: !entry.isFolder
