@@ -23,7 +23,7 @@ class HomeShell extends StatelessWidget {
   static const _devIndex = 4;
 
   /// In the order of the router's branches.
-  static const _sections = [
+  static List<(IconData, String)> get _sections => [
     (Icons.cleaning_services_outlined, HomeStrings.cleanup),
     (Icons.apps, HomeStrings.apps),
     (Icons.description_outlined, HomeStrings.files),
