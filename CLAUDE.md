@@ -14,6 +14,8 @@ network access.
 
 - Everything goes to the Trash, and only through `SafeTrash`
   (`lib/core/system/safe_trash.dart`), which re-checks right before moving.
+  The only exception, approved by the human: iOS simulators, deleted for good
+  by `simctl` through `SimulatorTool`, one at a time, by id, never `all`.
 - Source control, lock files and signing keys are never removed; builds and
   very large files are individual choices.
 - Amber is never preselected; red can never be selected.

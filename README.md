@@ -18,7 +18,8 @@ administrador, e não tem telemetria.
 
 ## Segurança
 
-- Tudo vai para a **Lixeira**; nada é apagado de vez.
+- Tudo vai para a **Lixeira**. A única exceção são os simuladores iOS, apagados
+  definitivamente pela ferramenta da Apple, um por vez e com confirmação.
 - Código-fonte com `.git`, arquivos de lock e chaves de assinatura são bloqueados.
 - Só a pasta do usuário e apps que ele instalou podem ser tocados; links
   simbólicos não são seguidos.
