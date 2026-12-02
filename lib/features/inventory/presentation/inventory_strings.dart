@@ -33,7 +33,12 @@ abstract final class InventoryStrings {
   static const oneByOne = 'Cada item é removido individualmente.';
   static const search = 'Procurar';
   static const searchAgain = 'Procurar de novo';
-  static const searching = 'Procurando… isso pode levar alguns minutos.';
+  static const searchingTitle = 'Varredura em andamento';
+  static String searching(InventoryKind kind) =>
+      'Procurando em ${title(kind)}. Isso pode levar alguns minutos e nada é '
+      'removido nesta etapa.';
+  static const moving = 'Movendo para a Lixeira…';
+  static const movingMessage = 'O item é conferido de novo antes de ir.';
   static const cancel = 'Cancelar';
   static const emptyTitle = 'Nada encontrado';
   static const emptyMessage = 'Não há nada para remover aqui.';

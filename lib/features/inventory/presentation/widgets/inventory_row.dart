@@ -51,17 +51,23 @@ class InventoryRow extends StatelessWidget {
         ],
       ),
       trailing: [
-        AppBadge(
-          label: InventoryStrings.risk(item.risk),
-          tone: switch (item.risk) {
-            RiskLevel.green => AppTone.success,
-            RiskLevel.amber => AppTone.alert,
-            RiskLevel.red => AppTone.danger,
-          },
+        AppRowColumn(
+          width: AppSizes.columnBadge,
+          child: AppBadge(
+            label: InventoryStrings.risk(item.risk),
+            tone: switch (item.risk) {
+              RiskLevel.green => AppTone.success,
+              RiskLevel.amber => AppTone.alert,
+              RiskLevel.red => AppTone.danger,
+            },
+          ),
         ),
-        Text(
-          formatBytes(item.sizeBytes),
-          style: AppTypography.label.copyWith(color: c.textPrimary),
+        AppRowColumn(
+          width: AppSizes.columnSize,
+          child: Text(
+            formatBytes(item.sizeBytes),
+            style: AppTypography.label.copyWith(color: c.textPrimary),
+          ),
         ),
         AppButton(
           key: InventoryKeys.remove(item),

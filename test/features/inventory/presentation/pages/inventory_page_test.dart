@@ -127,6 +127,22 @@ void main() {
     verify(() => bloc.add(const InventorySearchCancelled())).called(1);
   });
 
+  testWidgets('the empty state and its action share the same axis', (t) async {
+    await pump(
+      t,
+      const InventoryState(
+        kind: InventoryKind.installers,
+        status: InventoryStatus.ready,
+      ),
+    );
+    final title = t.getCenter(find.text(InventoryStrings.emptyTitle));
+    final action = find.text(InventoryStrings.searchAgain);
+    expect(t.getCenter(action).dx, closeTo(title.dx, 1));
+    expect(find.byKey(InventoryKeys.search), findsNothing);
+    await t.tap(action);
+    verify(() => bloc.add(const InventorySearchRequested())).called(1);
+  });
+
   testWidgets('says why an item stayed', (t) async {
     final ready = state(InventoryStatus.ready);
     await pump(
