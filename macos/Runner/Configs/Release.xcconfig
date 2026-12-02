@@ -1,2 +1,5 @@
 #include "../../Flutter/Flutter-Release.xcconfig"
 #include "Warnings.xcconfig"
+
+// No debugger may attach to an app that can read the whole disk.
+CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO
