@@ -33,12 +33,11 @@ void main() {
   test('red never reaches the repository', () async {
     final result = await RemoveInventoryItem(repository)(_item(RiskLevel.red));
     expect((result as Success<SkipReason?>).value, SkipReason.blocked);
-    verifyNever(() => repository.moveToTrash(any()));
+    verifyNever(() => repository.remove(any()));
   });
 
   test('failures do not throw', () async {
-    when(() => repository.moveToTrash(any()))
-        .thenThrow(const StorageException('x'));
+    when(() => repository.remove(any())).thenThrow(const StorageException('x'));
     expect(
       await RemoveInventoryItem(repository)(_item(RiskLevel.amber)),
       isA<ResultFailure<SkipReason?>>(),

@@ -185,6 +185,32 @@ void main() {
     verify(() => bloc.add(const InventoryItemConfirmed(data))).called(1);
   });
 
+  testWidgets('a simulator warns that it is for good', (t) async {
+    const simulator = InventoryItem(
+      paths: ['/Users/ana/Library/Developer/CoreSimulator/Devices/X'],
+      type: InventoryType.simulator,
+      group: 'iPhone 17 · iOS 26.5',
+      sizeBytes: 1000,
+      risk: RiskLevel.amber,
+    );
+    await pump(
+      t,
+      const InventoryState(
+        kind: InventoryKind.simulators,
+        status: InventoryStatus.ready,
+        items: [simulator],
+      ),
+    );
+    await t.tap(find.byKey(InventoryKeys.remove(simulator)));
+    await t.pumpAndSettle();
+    expect(find.textContaining('não é possível desfazer'), findsOneWidget);
+    expect(find.textContaining('restaurar pela Lixeira'), findsNothing);
+    verifyNever(() => bloc.add(const InventoryItemConfirmed(simulator)));
+    await t.tap(find.text(InventoryStrings.deleteForever).last);
+    await t.pumpAndSettle();
+    verify(() => bloc.add(const InventoryItemConfirmed(simulator))).called(1);
+  });
+
   testWidgets('says why an item stayed', (t) async {
     final ready = state(InventoryStatus.ready);
     await pump(

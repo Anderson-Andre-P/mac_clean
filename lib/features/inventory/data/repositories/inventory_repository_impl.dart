@@ -2,8 +2,10 @@ import 'dart:io';
 
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/system/disk_scanner.dart';
+import '../../../../core/system/disk_usage_probe.dart';
 import '../../../../core/system/git_probe.dart';
 import '../../../../core/system/safe_trash.dart';
+import '../../../../core/system/simulator_tool.dart';
 import '../../../../core/utils/path_guard.dart';
 import '../../../../core/utils/risk_level.dart';
 import '../../../../core/utils/skip_reason.dart';
@@ -18,6 +20,8 @@ final class InventoryRepositoryImpl implements InventoryRepository {
     required this._scanner,
     required this._trash,
     required this._git,
+    required this._simulatorTool,
+    required this._usage,
     required this._projectFolders,
     required this._idleDays,
     required this._largeFileBytes,
@@ -48,6 +52,8 @@ final class InventoryRepositoryImpl implements InventoryRepository {
   final DiskScanner _scanner;
   final SafeTrash _trash;
   final GitProbe _git;
+  final SimulatorTool _simulatorTool;
+  final DiskUsageProbe _usage;
   final List<String> Function() _projectFolders;
   final int Function() _idleDays;
   final int Function() _largeFileBytes;
@@ -68,6 +74,7 @@ final class InventoryRepositoryImpl implements InventoryRepository {
       insideProjects: true,
     ),
     InventoryKind.emulators => _emulators(),
+    InventoryKind.simulators => _simulators(cancellation),
     InventoryKind.largeFiles => _largeFiles(cancellation),
     InventoryKind.duplicates => _duplicates(cancellation),
     InventoryKind.oldDownloads => _oldDownloads(cancellation),
@@ -489,10 +496,32 @@ final class InventoryRepositoryImpl implements InventoryRepository {
         item.paths.skip(1).every((p) => p == '$_avdFolder/${item.group}.ini');
   }
 
+  // Simulators -------------------------------------------------------------
+
+  Future<List<InventoryItem>> _simulators(
+    SearchCancellation cancellation,
+  ) async {
+    final items = <InventoryItem>[];
+    for (final simulator in await _simulatorTool.list()) {
+      if (cancellation.isCancelled) return items;
+      if (!_guard.canRemove(simulator.path)) continue;
+      items.add(
+        InventoryItem(
+          paths: [simulator.path],
+          type: InventoryType.simulator,
+          group: '${simulator.name} · ${simulator.runtime}',
+          sizeBytes: await _usage.bytesOf([simulator.path]),
+          risk: RiskLevel.amber,
+        ),
+      );
+    }
+    return items..sort((a, b) => b.sizeBytes.compareTo(a.sizeBytes));
+  }
+
   // Removal ----------------------------------------------------------------
 
   @override
-  Future<SkipReason?> moveToTrash(InventoryItem item) async {
+  Future<SkipReason?> remove(InventoryItem item) async {
     try {
       if (!item.isRemovable) return SkipReason.blocked;
       switch (item.type) {
@@ -502,6 +531,8 @@ final class InventoryRepositoryImpl implements InventoryRepository {
             generated: true,
             check: () => _isGenerated(item.path),
           );
+        case InventoryType.simulator:
+          return await _simulatorTool.delete(_name(item.path));
         case InventoryType.emulatorData:
           return await _resetEmulator(item.group);
         case InventoryType.emulator || InventoryType.emulatorCache:

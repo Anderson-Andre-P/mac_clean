@@ -3,6 +3,7 @@ enum InventoryKind {
   projects,
   packages,
   emulators,
+  simulators,
   largeFiles,
   duplicates,
   installers,

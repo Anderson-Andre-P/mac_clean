@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mac_clean/core/error/app_exception.dart';
 import 'package:mac_clean/core/system/disk_scanner.dart';
+import 'package:mac_clean/core/system/disk_usage_probe.dart';
 import 'package:mac_clean/core/system/git_probe.dart';
 import 'package:mac_clean/core/system/safe_trash.dart';
+import 'package:mac_clean/core/system/simulator_tool.dart';
 import 'package:mac_clean/core/system/system_gateway.dart';
 import 'package:mac_clean/core/utils/path_guard.dart';
 import 'package:mac_clean/core/utils/risk_level.dart';
@@ -15,12 +17,15 @@ import 'package:mac_clean/features/inventory/domain/entities/inventory_kind.dart
 import 'package:mac_clean/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
+class MockSimulatorTool extends Mock implements SimulatorTool {}
+
 class MockSystemGateway extends Mock implements SystemGateway {}
 
 void main() {
   late Directory root;
   late String home;
   late MockSystemGateway system;
+  late MockSimulatorTool simulators;
   late List<String> trashed;
   late List<String> protected;
   var idleDays = 30;
@@ -34,6 +39,7 @@ void main() {
     idleDays = 30;
     protected = [];
     system = MockSystemGateway();
+    simulators = MockSimulatorTool();
     // Records instead of removing (RNF21).
     when(() => system.moveToTrash(any())).thenAnswer((call) async {
       trashed.add(call.positionalArguments.single as String);
@@ -64,6 +70,8 @@ void main() {
       scanner: scanner,
       trash: SafeTrash(guard: guard, scanner: scanner, system: system),
       git: const GitProbe(),
+      simulatorTool: simulators,
+      usage: const DiskUsageProbe(),
       idleDays: () => idleDays,
       largeFileBytes: () => big,
       oldDownloadDays: () => 90,
@@ -102,8 +110,57 @@ void main() {
     twins: twins,
   );
 
-  Future<SkipReason?> remove(InventoryItem item) =>
-      repository().moveToTrash(item);
+  Future<SkipReason?> remove(InventoryItem item) => repository().remove(item);
+
+  group('simulators', () {
+    const id = '1919C860-E282-4F8F-9ABB-DC2695A075B6';
+    const devices = 'Library/Developer/CoreSimulator/Devices';
+
+    Simulator simulator() => Simulator(
+      id: id,
+      name: 'iPhone 17',
+      runtime: 'iOS 26.5',
+      path: '$home/$devices/$id',
+      isShutdown: true,
+    );
+
+    setUp(
+      () =>
+          when(() => simulators.list()).thenAnswer((_) async => [simulator()]),
+    );
+
+    test('lists each one, to be reviewed', () async {
+      await write('$home/$devices/$id/data/x', 100000, 1);
+      final found = (await search(InventoryKind.simulators)).values.single;
+      expect(found.name, 'iPhone 17 · iOS 26.5');
+      expect(found.risk, RiskLevel.amber);
+      expect(found.isPermanent, isTrue);
+    });
+
+    test('leaves out protected ones', () async {
+      protected.add('$home/$devices');
+      expect(await search(InventoryKind.simulators), isEmpty);
+    });
+
+    test('only the tool deletes, by id', () async {
+      when(() => simulators.delete(any()))
+          .thenAnswer((_) async => SkipReason.appOpen);
+      expect(
+        await remove(item('$home/$devices/$id', InventoryType.simulator)),
+        SkipReason.appOpen,
+      );
+      verify(() => simulators.delete(id)).called(1);
+      expect(trashed, isEmpty);
+    });
+
+    test('nothing else ever reaches the tool', () async {
+      for (final type in InventoryType.values) {
+        if (type == InventoryType.simulator) continue;
+        await remove(item('$home/$devices/$id', type));
+      }
+      verifyNever(() => simulators.delete(any()));
+    });
+  });
 
   group('projects', () {
     final app = 'Projects/app';

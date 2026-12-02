@@ -15,7 +15,7 @@ class RemoveInventoryItem implements UseCase<SkipReason?, InventoryItem> {
   Future<Result<SkipReason?>> call(InventoryItem params) async {
     if (!params.isRemovable) return const Success(SkipReason.blocked);
     try {
-      return Success(await _repository.moveToTrash(params));
+      return Success(await _repository.remove(params));
     } on Object catch (error) {
       return ResultFailure(mapExceptionToFailure(error));
     }

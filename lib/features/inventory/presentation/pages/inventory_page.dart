@@ -80,12 +80,16 @@ class InventoryPage extends StatelessWidget {
             context.read<InventoryBloc>().add(const InventorySearchCancelled()),
       );
     }
-    return state.removing
+    if (!state.removing) return null;
+    return state.kind == InventoryKind.simulators
         ? const AppProgress(
+            title: InventoryStrings.removing,
+            message: InventoryStrings.deletingMessage,
+          )
+        : const AppProgress(
             title: InventoryStrings.moving,
             message: InventoryStrings.movingMessage,
-          )
-        : null;
+          );
   }
 
   List<Widget> _status(BuildContext context, InventoryState state) {

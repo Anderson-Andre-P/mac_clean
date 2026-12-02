@@ -70,7 +70,7 @@ class InventoryRow extends StatelessWidget {
             style: AppTypography.label.copyWith(color: c.textPrimary),
           ),
         ),
-        PreviewButton(item.path),
+        if (!item.isPermanent) PreviewButton(item.path),
         RevealButton(item.path),
         AppButton(
           key: InventoryKeys.remove(item),
@@ -94,7 +94,10 @@ class InventoryRow extends StatelessWidget {
         formatBytes(item.sizeBytes),
       ),
       confirmLabel: InventoryStrings.action(item),
-      icon: Icons.delete_outline,
+      destructive: item.isPermanent,
+      icon: item.isPermanent
+          ? Icons.warning_amber_rounded
+          : Icons.delete_outline,
     );
     if (confirmed) bloc.add(InventoryItemConfirmed(item));
   }

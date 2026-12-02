@@ -18,6 +18,7 @@ abstract interface class InventoryRepository {
     SearchCancellation cancellation,
   );
 
-  /// Moves one item to the Trash; `null` means it was moved.
-  Future<SkipReason?> moveToTrash(InventoryItem item);
+  /// Removes one item; `null` means it was removed. It goes to the Trash,
+  /// except an item that says it [InventoryItem.isPermanent].
+  Future<SkipReason?> remove(InventoryItem item);
 }

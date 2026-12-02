@@ -18,6 +18,8 @@ void registerInventoryFeature(GetIt sl) {
         scanner: sl(),
         trash: sl(),
         git: sl(),
+        simulatorTool: sl(),
+        usage: sl(),
         projectFolders: () => sl<FoldersStore>().projects,
         idleDays: () => sl<LimitsStore>().idleDays,
         oldDownloadDays: () => sl<LimitsStore>().oldDownloadDays,

@@ -11,13 +11,16 @@ enum InventoryType {
 
   /// Data of an emulator: without it, it starts as new.
   emulatorData,
+
+  /// Deleted for good by Apple's tool, the only type that skips the Trash.
+  simulator,
   file,
   duplicate,
   installer,
   download,
 }
 
-/// One thing the user may move to the Trash, always on its own.
+/// One thing the user may remove, always on its own.
 final class InventoryItem extends Equatable {
   const InventoryItem({
     required this.paths,
@@ -44,7 +47,10 @@ final class InventoryItem extends Equatable {
 
   String get path => paths.first;
 
-  String get name => isEmulator ? group : path.split('/').last;
+  String get name => isEmulator || isPermanent ? group : path.split('/').last;
+
+  /// Cannot be restored from the Trash.
+  bool get isPermanent => type == InventoryType.simulator;
 
   bool get isEmulator => switch (type) {
     InventoryType.emulator ||
