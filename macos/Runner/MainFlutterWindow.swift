@@ -64,6 +64,26 @@ enum SystemChannel {
           let apps = installedApps()
           DispatchQueue.main.async { result(apps) }
         }
+      case "pickFolder":
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.begin { response in
+          result(response == .OK ? panel.url?.path : nil)
+        }
+      case "hasFullDiskAccess":
+        // Only readable with Full Disk Access; the content is never read.
+        let probe = FileManager.default.homeDirectoryForCurrentUser
+          .appendingPathComponent("Library/Application Support/com.apple.TCC/TCC.db")
+        result(FileManager.default.isReadableFile(atPath: probe.path))
+      case "openPrivacySettings":
+        let link = "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
+        if let url = URL(string: link), NSWorkspace.shared.open(url) {
+          result(nil)
+        } else {
+          result(FlutterError(code: "failed", message: nil, details: nil))
+        }
       default:
         result(FlutterMethodNotImplemented)
       }
