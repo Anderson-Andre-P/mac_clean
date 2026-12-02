@@ -15,6 +15,16 @@ final class AppsStarted extends AppsEvent {
   const AppsStarted();
 }
 
+/// Shows only the apps whose name matches [query].
+final class AppsQueryChanged extends AppsEvent {
+  const AppsQueryChanged(this.query);
+
+  final String query;
+
+  @override
+  List<Object?> get props => [query];
+}
+
 /// Moves only the caches of [app]; the app stays.
 final class AppsCacheCleared extends AppsEvent {
   const AppsCacheCleared(this.app);

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/error/failure.dart';
+import '../../../core/utils/search.dart';
 import '../domain/entities/app_details.dart';
 import '../domain/entities/app_file.dart';
 import '../domain/entities/app_report.dart';
@@ -30,6 +31,7 @@ final class AppsState extends Equatable {
     this.removing = false,
     this.notice,
     this.failure,
+    this.query = '',
   });
 
   final AppsStatus status;
@@ -46,6 +48,15 @@ final class AppsState extends Equatable {
   final bool removing;
   final AppsNotice? notice;
   final Failure? failure;
+  final String query;
+
+  List<InstalledApp> get visibleApps {
+    final wanted = normalizeForSearch(query);
+    return [
+      for (final app in apps)
+        if (normalizeForSearch(app.name).contains(wanted)) app,
+    ];
+  }
 
   AppDetails? detailsOf(InstalledApp app) => details[app.path];
 
@@ -67,6 +78,7 @@ final class AppsState extends Equatable {
     bool? removing,
     AppsNotice? notice,
     Failure? failure,
+    String? query,
   }) => AppsState(
     status: status ?? this.status,
     apps: apps ?? this.apps,
@@ -76,6 +88,7 @@ final class AppsState extends Equatable {
     removing: removing ?? this.removing,
     notice: notice ?? this.notice,
     failure: failure ?? this.failure,
+    query: query ?? this.query,
   );
 
   @override
@@ -88,5 +101,6 @@ final class AppsState extends Equatable {
     removing,
     notice,
     failure,
+    query,
   ];
 }

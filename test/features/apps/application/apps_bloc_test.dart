@@ -251,4 +251,12 @@ void main() {
       expect: () => [ready],
     );
   });
+
+  blocTest<AppsBloc, AppsState>(
+    'the query filters by name, ignoring case',
+    build: build,
+    seed: () => ready,
+    act: (b) => b.add(const AppsQueryChanged(' ZOO')),
+    verify: (b) => expect(b.state.visibleApps, [_zoom]),
+  );
 }

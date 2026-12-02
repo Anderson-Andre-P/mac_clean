@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_page.dart';
 import '../../../../core/utils/byte_size.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_icon_box.dart';
+import '../../../../core/widgets/app_search_field.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../application/apps_bloc.dart';
 import '../../domain/entities/installed_app.dart';
@@ -23,6 +24,7 @@ class AppsListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final apps = state.visibleApps;
     return AppPage(
       header: [
         Text(
@@ -41,10 +43,24 @@ class AppsListView extends StatelessWidget {
             message: AppsStrings.emptyMessage,
             actionLabel: AppsStrings.reload,
             onAction: () => context.read<AppsBloc>().add(const AppsStarted()),
+          )
+        else ...[
+          AppSearchField(
+            hint: AppsStrings.search,
+            initialText: state.query,
+            onChanged: (text) =>
+                context.read<AppsBloc>().add(AppsQueryChanged(text)),
           ),
+          SizedBox(height: AppSpacing.lg),
+          if (apps.isEmpty)
+            Text(
+              AppsStrings.noMatch,
+              style: AppTypography.body.copyWith(color: c.textSecondary),
+            ),
+        ],
       ],
-      itemCount: state.apps.length,
-      itemBuilder: (context, i) => _AppRow(app: state.apps[i], state: state),
+      itemCount: apps.length,
+      itemBuilder: (context, i) => _AppRow(app: apps[i], state: state),
     );
   }
 }
@@ -115,7 +131,7 @@ class _AppRow extends StatelessWidget {
         AppButton(
           key: AppsKeys.uninstall(app),
           label: AppsStrings.uninstall,
-          variant: AppButtonVariant.destructiveTonal,
+          variant: AppButtonVariant.destructive,
           size: AppButtonSize.sm,
           expanded: false,
           onPressed: enabled && app.canUninstall

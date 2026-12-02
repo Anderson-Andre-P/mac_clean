@@ -7,6 +7,8 @@ abstract final class AppsStrings {
   static const title = 'Aplicativos';
   static String summary(int n, String size) =>
       '${n == 1 ? '1 app' : '$n apps'} · $size';
+  static const search = 'Buscar aplicativo';
+  static const noMatch = 'Nenhum aplicativo com esse nome.';
   static const measuring = 'Calculando…';
   static const system = 'Vem com o macOS ou não pode ser removido';
   static const clearCache = 'Limpar cache';

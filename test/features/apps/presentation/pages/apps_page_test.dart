@@ -203,4 +203,11 @@ void main() {
       expect(AppsStrings.lastUsed(date, now), text);
     }
   });
+
+  testWidgets('typing searches and no match says so', (t) async {
+    await pump(t, ready.copyWith(query: 'xyz'));
+    expect(find.text(AppsStrings.noMatch), findsOneWidget);
+    await t.enterText(find.byType(EditableText), 'zo');
+    verify(() => bloc.add(const AppsQueryChanged('zo'))).called(1);
+  });
 }

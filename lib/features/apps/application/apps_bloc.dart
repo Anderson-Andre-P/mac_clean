@@ -22,6 +22,9 @@ class AppsBloc extends Bloc<AppsEvent, AppsState> {
     required this._removeFiles,
   }) : super(const AppsState()) {
     on<AppsStarted>(_onStarted);
+    on<AppsQueryChanged>(
+      (event, emit) => emit(state.copyWith(query: event.query)),
+    );
     on<AppsCacheCleared>(_onCacheCleared);
     on<AppsUninstallOpened>(_onOpened);
     on<AppsFileToggled>(_onFileToggled);
@@ -39,7 +42,7 @@ class AppsBloc extends Bloc<AppsEvent, AppsState> {
   Future<void> _onStarted(AppsStarted event, Emitter<AppsState> emit) async {
     if (state.removing) return;
     final listing = ++_listing;
-    emit(AppsState(notice: state.notice));
+    emit(AppsState(notice: state.notice, query: state.query));
     final result = await _listApps(const NoParams());
     if (listing != _listing) return;
     switch (result) {
