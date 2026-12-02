@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/strings/failure_strings.dart';
 import '../../../../core/utils/byte_size.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/app_state_views.dart';
@@ -23,7 +24,7 @@ class AppsPage extends StatelessWidget {
         AppsStatus.failure => Center(
           child: AppErrorView(
             title: AppsStrings.failureTitle,
-            message: state.failure?.message ?? '',
+            message: FailureStrings.of(state.failure),
             retryLabel: AppsStrings.reload,
             onRetry: () => context.read<AppsBloc>().add(const AppsStarted()),
           ),
@@ -39,7 +40,7 @@ class AppsPage extends StatelessWidget {
   static void _show(BuildContext context, AppsNotice notice) {
     final report = notice.report;
     if (report == null) {
-      AppSnackbar.error(context, notice.failure?.message ?? '');
+      AppSnackbar.error(context, FailureStrings.of(notice.failure));
       return;
     }
     final skipped = report.skipped;

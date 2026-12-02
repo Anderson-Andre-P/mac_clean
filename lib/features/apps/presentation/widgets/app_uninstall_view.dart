@@ -72,7 +72,7 @@ class AppUninstallView extends StatelessWidget {
           style: AppTypography.mono.copyWith(color: c.textSecondary),
         ),
         SizedBox(height: AppSpacing.lg),
-        const AppInlineAlert(
+        AppInlineAlert(
           message: AppsStrings.hint,
           tone: AppTone.info,
           icon: Icons.info_outline,

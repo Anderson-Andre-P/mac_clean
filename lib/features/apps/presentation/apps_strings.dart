@@ -1,80 +1,83 @@
 import '../../../core/utils/risk_level.dart';
 import '../../../core/utils/skip_reason.dart';
 import '../domain/entities/app_file.dart';
+import '../../../core/l10n/l10n.dart';
 
-/// User-facing copy of the apps feature (pt-BR).
+/// User-facing copy of the apps feature.
 abstract final class AppsStrings {
-  static const title = 'Aplicativos';
-  static String summary(int n, String size) =>
-      '${n == 1 ? '1 app' : '$n apps'} · $size';
-  static const search = 'Buscar aplicativo';
-  static const noMatch = 'Nenhum aplicativo com esse nome.';
-  static const measuring = 'Calculando…';
-  static const system = 'Vem com o macOS ou não pode ser removido';
-  static const clearCache = 'Limpar cache';
-  static const uninstall = 'Desinstalar';
-  static const emptyTitle = 'Nenhum app encontrado';
-  static const emptyMessage = 'Não há apps na pasta Aplicativos.';
-  static const reload = 'Atualizar';
-  static const failureTitle = 'Não deu certo';
+  static String get title => L10n.current.appsTitle;
+  static String summary(int n, String size) => n == 1
+      ? L10n.current.appsSummaryOne(size)
+      : L10n.current.appsSummaryOther(n, size);
+  static String get search => L10n.current.appsSearch;
+  static String get noMatch => L10n.current.appsNoMatch;
+  static String get measuring => L10n.current.appsMeasuring;
+  static String get system => L10n.current.appsSystem;
+  static String get clearCache => L10n.current.appsClearCache;
+  static String get uninstall => L10n.current.appsUninstall;
+  static String get emptyTitle => L10n.current.appsEmptyTitle;
+  static String get emptyMessage => L10n.current.appsEmptyMessage;
+  static String get reload => L10n.current.appsReload;
+  static String get failureTitle => L10n.current.appsFailureTitle;
 
   static String sizes(String app, String other) =>
-      'App $app · Dados e caches $other';
+      L10n.current.appsSizes(app, other);
   static String lastUsed(DateTime? date, DateTime now) {
-    if (date == null) return 'Último uso desconhecido';
+    if (date == null) return L10n.current.appsLastUsedUnknown;
     final days = DateTime(
       now.year,
       now.month,
       now.day,
     ).difference(DateTime(date.year, date.month, date.day)).inDays;
     return switch (days) {
-      <= 0 => 'Usado hoje',
-      1 => 'Usado ontem',
-      < 30 => 'Usado há $days dias',
-      < 60 => 'Usado há 1 mês',
-      < 365 => 'Usado há ${days ~/ 30} meses',
-      < 730 => 'Usado há 1 ano',
-      _ => 'Usado há ${days ~/ 365} anos',
+      <= 0 => L10n.current.appsUsedToday,
+      1 => L10n.current.appsUsedYesterday,
+      < 30 => L10n.current.appsUsedDays(days),
+      < 60 => L10n.current.appsUsedMonth,
+      < 365 => L10n.current.appsUsedMonths(days ~/ 30),
+      < 730 => L10n.current.appsUsedYear,
+      _ => L10n.current.appsUsedYears(days ~/ 365),
     };
   }
 
   // Uninstall
-  static String uninstallTitle(String name) => 'Desinstalar $name';
-  static const back = 'Voltar aos apps';
-  static const hint =
-      'Dados e preferências não vêm marcados. Marque um a um se quiser remover '
-      'tudo. Apps que exigem senha devem ser removidos pelo Finder.';
+  static String uninstallTitle(String name) =>
+      L10n.current.appsUninstallTitle(name);
+  static String get back => L10n.current.appsBack;
+  static String get hint => L10n.current.appsHint;
   static String kind(AppFileKind kind) => switch (kind) {
-    AppFileKind.app => 'Aplicativo',
-    AppFileKind.cache => 'Cache',
-    AppFileKind.logs => 'Logs',
-    AppFileKind.savedState => 'Estado das janelas',
-    AppFileKind.preferences => 'Preferências',
-    AppFileKind.data => 'Dados do app',
+    AppFileKind.app => L10n.current.appsKindApp,
+    AppFileKind.cache => L10n.current.appsKindCache,
+    AppFileKind.logs => L10n.current.appsKindLogs,
+    AppFileKind.savedState => L10n.current.appsKindSavedState,
+    AppFileKind.preferences => L10n.current.appsKindPreferences,
+    AppFileKind.data => L10n.current.appsKindData,
   };
   static String risk(RiskLevel risk) => switch (risk) {
-    RiskLevel.green => 'Seguro',
-    RiskLevel.amber => 'Revise',
-    RiskLevel.red => 'Bloqueado',
+    RiskLevel.green => L10n.current.appsRiskGreen,
+    RiskLevel.amber => L10n.current.appsRiskAmber,
+    RiskLevel.red => L10n.current.appsRiskRed,
   };
-  static String selection(int n, String size) =>
-      '${n == 1 ? '1 item' : '$n itens'} · $size';
-  static const move = 'Mover para a Lixeira';
-  static String confirmTitle(String name) => 'Mover itens de $name?';
+  static String selection(int n, String size) => n == 1
+      ? L10n.current.appsSelectionOne(size)
+      : L10n.current.appsSelectionOther(n, size);
+  static String get move => L10n.current.appsMove;
+  static String confirmTitle(String name) =>
+      L10n.current.appsConfirmTitle(name);
   static String confirmMessage(int n, String size) =>
-      '${selection(n, size)}. Você pode restaurar pela Lixeira enquanto ela '
-      'não for esvaziada.';
+      L10n.current.appsConfirmMessage(selection(n, size));
 
   // Outcome
-  static String moved(String size) => '$size movidos para a Lixeira';
-  static const movedNothing = 'Nada foi movido';
+  static String moved(String size) => L10n.current.appsMoved(size);
+  static String get movedNothing => L10n.current.appsMovedNothing;
   static String skipped(int n, SkipReason reason) {
     final why = switch (reason) {
-      SkipReason.blocked => 'bloqueado pela proteção',
-      SkipReason.appOpen => 'o app está aberto, feche e tente de novo',
-      SkipReason.failed =>
-        'o macOS não permitiu; se pedir senha, remova pelo Finder',
+      SkipReason.blocked => L10n.current.appsSkippedBlocked,
+      SkipReason.appOpen => L10n.current.appsSkippedAppOpen,
+      SkipReason.failed => L10n.current.appsSkippedFailed,
     };
-    return '${n == 1 ? '1 item ficou' : '$n itens ficaram'}: $why.';
+    return n == 1
+        ? L10n.current.appsSkippedOne(why)
+        : L10n.current.appsSkippedOther(n, why);
   }
 }
