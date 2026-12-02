@@ -4,18 +4,20 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-**Flutter App Template** — the starting point for new Flutter apps (Android +
-iOS). It ships the whole foundation so a new app only writes its screens:
-feature-first Clean Architecture, Bloc, DI, typed errors, logging, optional
-Sentry, secure + preference storage, an HTTP client, go_router with a
-session-aware redirect, a light/dark design system (tokens + widgets +
-dialogs + snackbars) and example screens (splash, sign in, sign up, a home
-grid of seventeen demos — six screens and eleven component catalogues: widgets,
-bottom bar, modals, bottom sheets, toasts, charts, controls, forms, navigation,
-chat and media, cards — and settings) running on **fake repositories — there is no backend**.
+**Mac Clean** — a free, open-source macOS disk cleaner. Flutter UI, Dart domain
+and a Swift bridge (`macos/Runner/MainFlutterWindow.swift`) only for what Dart
+cannot do. Feature-first Clean Architecture, Bloc, DI, typed errors, go_router,
+a light/dark design system (tokens + widgets). No backend, no flavors, no
+network access.
 
-No flavors: one `lib/main.dart`, optional config via `--dart-define`
-(`API_BASE_URL`, `SENTRY_DSN`) or `--dart-define-from-file=.env.json`.
+## Safety (never weaken)
+
+- Everything goes to the Trash, and only through `SafeTrash`
+  (`lib/core/system/safe_trash.dart`), which re-checks right before moving.
+- Source control, lock files and signing keys are never removed; builds and
+  very large files are individual choices.
+- Amber is never preselected; red can never be selected.
+- Tests use temporary folders and a fake Trash, never the real disk.
 
 ## Skills
 
@@ -38,7 +40,7 @@ because they must hold even when a skill is not loaded.
 
 1. **Dependency flow.** `domain` imports only the Dart SDK, `package:equatable`
    and pure-Dart `core/` files (`core/error`, `core/usecase`,
-   `core/utils`, `core/logging/app_logger.dart`, `core/session/session_port.dart`)
+   `core/utils`, `core/logging/app_logger.dart`)
    — never `data`, Flutter or a plugin. `data` implements `domain`
    interfaces. `presentation` depends on `domain` and `application`, never
    on `data`. No feature imports another feature, and features never import
@@ -57,10 +59,11 @@ because they must hold even when a skill is not loaded.
    `core/theme` (`context.colors`, `AppSpacing`, `AppRadius`, `AppSizes`,
    `AppDurations`, `AppTypography`); asset paths from
    `core/constants/assets/`. Screens are built from `core/widgets`.
-   Sizes follow the screen through `flutter_screenutil_plus`, but only
-   inside the tokens (`.w` widths, `.h` heights, `.r` radii and spacing,
-   `.sp` fonts, on the 360 × 690 `AppScreen.designSize`): a widget writes
+   Tokens keep the design-system numbers at any window size (the design frame
+   is the window itself, see `lib/app/app.dart`): a widget writes
    `AppSpacing.lg`, never `16.w`. Tokens are getters, so they are not `const`.
+   Pages use `AppPage` and `AppAdaptiveRow`, and are tested on every size of
+   `test/helpers/desktop_screen.dart` with larger text.
 5. **Both themes, always.** Light and dark differ only in colours
    (`AppColors.light` / `AppColors.dark`) and shadows (dark has none). Every
    new widget is checked in both.
@@ -85,11 +88,8 @@ because they must hold even when a skill is not loaded.
    `setupDependencies` in `lib/core/di/injection_container.dart`.
 3. Add the path to `lib/app/navigation/app_routes.dart` and a `GoRoute` in
    `app_router.dart` (create the page's Bloc there with `BlocProvider`, pass
-   navigation in as callbacks). Public routes go in `AppRoutes.public`.
+   navigation in as callbacks).
 4. Tests mirror `lib/` under `test/`.
-
-To use a real backend, implement `AuthRepository` with `ApiClient` and
-register it in `registerAuthFeature` instead of `FakeAuthRepository`.
 
 ## Guardrails
 
@@ -107,10 +107,10 @@ attribution trailers and PRs into anything but `prAllowedBases`. The rest:
 
 ```bash
 flutter pub get
-bash scripts/run.sh                 # flutter run (+ .env.json if present) — human only
+bash scripts/run.sh                 # flutter run on this Mac — human only
 bash scripts/analyze.sh             # format check + analyze
 bash scripts/test.sh                # tests + per-feature summary
-bash scripts/build.sh apk           # apk | appbundle | ipa
+bash scripts/build.sh               # macOS release app
 python3 .claude/skills/check-layers/scripts/check_layers.py
 python3 .claude/skills/audit-golden-rules/scripts/audit_rules.py
 python3 tool/validate_skills.py
@@ -120,15 +120,16 @@ python3 tool/validate_skills.py
 
 ```
 lib/
-  main.dart            bootstrap: config, DI, Sentry (optional), router, runApp
-  app/                 App (theme, pt-BR, blocs) + navigation/ (routes, redirect)
-  core/                config/ constants/ di/ error/ logging/ monitoring/ network/
-                       session/ storage/ theme/ usecase/ utils/ widgets/
+  main.dart            bootstrap: DI, theme, router, runApp
+  app/                 App (theme, pt-BR) + navigation/ (routes, window shell)
+  core/                constants/ di/ error/ logging/ storage/ system/ theme/
+                       usecase/ utils/ widgets/
   features/
-    auth/              splash, sign in, sign up (fake repository)
-    examples/          disposable demo screens on fake data (see README)
-    home/              shell with bottom nav + grid linking the demos
-    settings/          settings tab: account menu, theme mode, version, sign out
-assets/                images/ vectors/ audios/ fonts/
+    cleanup/           scan, review and move caches to the Trash
+    apps/              installed apps: clear cache, uninstall
+    home/              sidebar
+    settings/          theme mode, version
+assets/                images/ vectors/ audios/ fonts/ rules/
+macos/Runner/          window and Swift bridge
 scripts/  tool/  .claude/  .githooks/
 ```
