@@ -7,6 +7,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/mode/theme_mode_bloc.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/app_chip.dart';
+import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/section_overline.dart';
 import '../settings_strings.dart';
 
@@ -26,54 +27,45 @@ class SettingsPage extends StatelessWidget {
     final mode = context.select<ThemeModeBloc, ThemeMode>((b) => b.state.mode);
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.x2l,
-            AppSpacing.xl,
-            AppSpacing.x4l,
+      body: AppPage(
+        header: [
+          Text(
+            SettingsStrings.title,
+            style: AppTypography.display.copyWith(color: c.textPrimary),
           ),
-          children: [
-            Text(
-              SettingsStrings.title,
-              style: AppTypography.display.copyWith(color: c.textPrimary),
-            ),
-            SizedBox(height: AppSpacing.x2l),
-            const SectionOverline(SettingsStrings.appearance),
-            SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                for (final (value, label) in _modes)
-                  AppChip(
-                    label: label,
-                    selected: mode == value,
-                    onSelected: (_) => context.read<ThemeModeBloc>().add(
-                      ThemeModeChanged(value),
-                    ),
+          SizedBox(height: AppSpacing.x2l),
+          const SectionOverline(SettingsStrings.appearance),
+          SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final (value, label) in _modes)
+                AppChip(
+                  label: label,
+                  selected: mode == value,
+                  onSelected: (_) => context.read<ThemeModeBloc>().add(
+                    ThemeModeChanged(value),
                   ),
-              ],
-            ),
-            SizedBox(height: AppSpacing.x2l),
-            const SectionOverline(SettingsStrings.about),
-            SizedBox(height: AppSpacing.md),
-            FutureBuilder<PackageInfo>(
-              future: PackageInfo.fromPlatform(),
-              builder: (context, snapshot) {
-                final info = snapshot.data;
-                return Text(
-                  info == null
-                      ? ''
-                      : SettingsStrings.version(info.version, info.buildNumber),
-                  style: AppTypography.body.copyWith(color: c.textSecondary),
-                );
-              },
-            ),
-          ],
-        ),
+                ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.x2l),
+          const SectionOverline(SettingsStrings.about),
+          SizedBox(height: AppSpacing.md),
+          FutureBuilder<PackageInfo>(
+            future: PackageInfo.fromPlatform(),
+            builder: (context, snapshot) {
+              final info = snapshot.data;
+              return Text(
+                info == null
+                    ? ''
+                    : SettingsStrings.version(info.version, info.buildNumber),
+                style: AppTypography.body.copyWith(color: c.textSecondary),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
-import '../../../../core/widgets/app_icon_box.dart';
 import '../home_strings.dart';
 
 /// Window frame: sidebar plus the current section.
@@ -28,11 +27,12 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final rail = MediaQuery.sizeOf(context).width < AppBreakpoints.rail;
     return Scaffold(
       body: Row(
         children: [
           Container(
-            width: AppSizes.sidebar,
+            width: rail ? AppSizes.sidebarRail : AppSizes.sidebar,
             padding: EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
               color: c.card,
@@ -43,16 +43,18 @@ class HomeShell extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const AppIconBox(icon: Icons.delete_outline),
-                    SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(
-                        HomeStrings.appName,
-                        style: AppTypography.heading.copyWith(
-                          color: c.textPrimary,
+                    const _Logo(),
+                    if (!rail) ...[
+                      SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Text(
+                          HomeStrings.appName,
+                          style: AppTypography.heading.copyWith(
+                            color: c.textPrimary,
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
                 SizedBox(height: AppSpacing.x2l),
@@ -60,6 +62,7 @@ class HomeShell extends StatelessWidget {
                   _NavItem(
                     icon: icon,
                     label: label,
+                    rail: rail,
                     selected: i == currentIndex,
                     onTap: () => onSelected(i),
                   ),
@@ -73,16 +76,40 @@ class HomeShell extends StatelessWidget {
   }
 }
 
+/// Same mark as the app icon.
+class _Logo extends StatelessWidget {
+  const _Logo();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: AppSizes.iconBox,
+    height: AppSizes.iconBox,
+    decoration: BoxDecoration(
+      color: context.colors.primary,
+      borderRadius: AppRadius.brMd,
+    ),
+    child: Icon(
+      Icons.delete,
+      size: AppSizes.icon,
+      color: context.colors.onPrimary,
+    ),
+  );
+}
+
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.icon,
     required this.label,
+    required this.rail,
     required this.selected,
     required this.onTap,
   });
 
   final IconData icon;
   final String label;
+
+  /// Icon only; the label becomes a tooltip.
+  final bool rail;
   final bool selected;
   final VoidCallback onTap;
 
@@ -103,18 +130,23 @@ class _NavItem extends StatelessWidget {
             onTap: onTap,
             child: Padding(
               padding: EdgeInsets.all(AppSpacing.md),
-              child: Row(
-                children: [
-                  Icon(icon, size: AppSizes.iconTopBar, color: fg),
-                  SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: AppTypography.label.copyWith(color: fg),
+              child: rail
+                  ? Tooltip(
+                      message: label,
+                      child: Icon(icon, size: AppSizes.iconTopBar, color: fg),
+                    )
+                  : Row(
+                      children: [
+                        Icon(icon, size: AppSizes.iconTopBar, color: fg),
+                        SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: AppTypography.label.copyWith(color: fg),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),
