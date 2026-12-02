@@ -1,0 +1,218 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_app_template/core/error/failure.dart';
+import 'package:flutter_app_template/features/cleanup/application/cleanup_bloc.dart';
+import 'package:flutter_app_template/features/cleanup/domain/entities/clean_category.dart';
+import 'package:flutter_app_template/features/cleanup/domain/entities/clean_item.dart';
+import 'package:flutter_app_template/features/cleanup/domain/entities/clean_report.dart';
+import 'package:flutter_app_template/features/cleanup/domain/entities/clean_rule.dart';
+import 'package:flutter_app_template/features/cleanup/domain/entities/disk_space.dart';
+import 'package:flutter_app_template/features/cleanup/domain/entities/risk_level.dart';
+import 'package:flutter_app_template/features/cleanup/presentation/cleanup_keys.dart';
+import 'package:flutter_app_template/features/cleanup/presentation/cleanup_strings.dart';
+import 'package:flutter_app_template/features/cleanup/presentation/pages/cleanup_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/desktop_screen.dart';
+import '../../../../helpers/pump_app.dart';
+
+class MockCleanupBloc extends MockBloc<CleanupEvent, CleanupState>
+    implements CleanupBloc {}
+
+CleanItem _item(String name, CleanCategory category) => CleanItem(
+  path: '/Users/ana/Library/Caches/$name',
+  sizeBytes: 2000000000,
+  rule: CleanRule(
+    id: name,
+    category: category,
+    risk: RiskLevel.green,
+    reasons: const {'pt': 'Recriado pelo app.'},
+    paths: const [],
+  ),
+);
+
+void main() {
+  final app = _item('com.app', CleanCategory.appCaches);
+  final log = _item('app-log', CleanCategory.logs);
+  final review = CleanupState(
+    status: CleanupStatus.review,
+    items: [app, log],
+    selected: {app.path, log.path},
+    unreadable: const ['/Users/ana/Library/Caches/x'],
+  );
+  late MockCleanupBloc bloc;
+
+  setUpAll(() => registerFallbackValue(const CleanupStarted()));
+  setUp(() => bloc = MockCleanupBloc());
+
+  Future<void> pump(
+    WidgetTester tester,
+    CleanupState state, {
+    bool dark = false,
+  }) async {
+    useDesktopScreen(tester);
+    whenListen(bloc, const Stream<CleanupState>.empty(), initialState: state);
+    await pumpApp(
+      tester,
+      BlocProvider<CleanupBloc>.value(value: bloc, child: const CleanupPage()),
+      dark: dark,
+    );
+    await tester.pump();
+  }
+
+  testBothThemes('home shows the disk and starts a scan', (t, dark) async {
+    await pump(
+      t,
+      const CleanupState(
+        disk: DiskSpace(totalBytes: 494000000000, freeBytes: 94000000000),
+      ),
+      dark: dark,
+    );
+    expect(find.text('400 GB usados de 494 GB'), findsOneWidget);
+    await t.tap(find.byKey(CleanupKeys.scan));
+    verify(() => bloc.add(const CleanupScanRequested())).called(1);
+  });
+
+  testBothThemes('scanning can be cancelled', (t, dark) async {
+    await pump(
+      t,
+      CleanupState(status: CleanupStatus.scanning, items: [app]),
+      dark: dark,
+    );
+    expect(find.text(CleanupStrings.foundSoFar('2 GB')), findsOneWidget);
+    await t.tap(find.byKey(CleanupKeys.cancel));
+    verify(() => bloc.add(const CleanupScanCancelled())).called(1);
+  });
+
+  testBothThemes('review lists categories and unreadable places', (
+    t,
+    dark,
+  ) async {
+    await pump(t, review, dark: dark);
+    expect(find.text('Caches de apps'), findsOneWidget);
+    expect(find.text('Logs'), findsOneWidget);
+    expect(find.text(CleanupStrings.unreadable(1)), findsOneWidget);
+    expect(find.text(CleanupStrings.selection(2, '4 GB')), findsOneWidget);
+  });
+
+  testWidgets('nothing is cleaned before confirming', (t) async {
+    await pump(t, review);
+    await t.tap(find.byKey(CleanupKeys.cleanSelected));
+    await t.pumpAndSettle();
+    expect(find.text(CleanupStrings.confirmTitle('4 GB')), findsOneWidget);
+    verifyNever(() => bloc.add(any()));
+    await t.tap(find.text('Cancelar'));
+    await t.pumpAndSettle();
+    verifyNever(() => bloc.add(any()));
+  });
+
+  testWidgets('confirming cleans the selected items', (t) async {
+    await pump(t, review);
+    await t.tap(find.byKey(CleanupKeys.cleanSelected));
+    await t.pumpAndSettle();
+    await t.tap(find.text(CleanupStrings.confirm));
+    await t.pumpAndSettle();
+    verify(() => bloc.add(CleanupCleanConfirmed([app, log]))).called(1);
+  });
+
+  testWidgets('"all caches" leaves the logs', (t) async {
+    await pump(t, review);
+    await t.tap(find.byKey(CleanupKeys.cleanAll));
+    await t.pumpAndSettle();
+    expect(find.text(CleanupStrings.confirmAllTitle), findsOneWidget);
+    await t.tap(find.text(CleanupStrings.confirm));
+    await t.pumpAndSettle();
+    verify(() => bloc.add(CleanupCleanConfirmed([app]))).called(1);
+  });
+
+  testWidgets('an expanded category cleans one item', (t) async {
+    await pump(t, review);
+    expect(find.text('com.app'), findsNothing);
+    await t.tap(find.byKey(CleanupKeys.expand(CleanCategory.appCaches)));
+    await t.pumpAndSettle();
+    expect(find.text('Recriado pelo app.'), findsOneWidget);
+    await t.tap(find.byKey(CleanupKeys.cleanItem(app)));
+    await t.pumpAndSettle();
+    await t.tap(find.text(CleanupStrings.confirm));
+    await t.pumpAndSettle();
+    verify(() => bloc.add(CleanupCleanConfirmed([app]))).called(1);
+  });
+
+  testWidgets('checkboxes toggle a category and an item', (t) async {
+    await pump(t, review);
+    await t.tap(find.byKey(CleanupKeys.check(CleanCategory.logs)));
+    verify(() => bloc.add(const CleanupCategoryToggled(CleanCategory.logs)))
+        .called(1);
+    await t.tap(find.byKey(CleanupKeys.expand(CleanCategory.appCaches)));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(CleanupKeys.checkItem(app)));
+    verify(() => bloc.add(CleanupItemToggled(app))).called(1);
+  });
+
+  testWidgets('with nothing selected the clean button is off', (t) async {
+    await pump(t, CleanupState(status: CleanupStatus.review, items: [log]));
+    await t.tap(find.byKey(CleanupKeys.cleanSelected));
+    await t.tap(find.byKey(CleanupKeys.cleanAll));
+    await t.pumpAndSettle();
+    expect(find.text(CleanupStrings.confirm), findsNothing);
+  });
+
+  testBothThemes('an empty review says so', (t, dark) async {
+    await pump(t, const CleanupState(status: CleanupStatus.review), dark: dark);
+    expect(find.text(CleanupStrings.emptyTitle), findsOneWidget);
+  });
+
+  testBothThemes('result shows what moved and what stayed', (t, dark) async {
+    await pump(
+      t,
+      CleanupState(
+        status: CleanupStatus.done,
+        items: [log],
+        report: CleanReport(
+          moved: [app],
+          skipped: [SkippedItem(log, SkipReason.appOpen)],
+        ),
+      ),
+      dark: dark,
+    );
+    expect(find.text(CleanupStrings.moved('2 GB')), findsOneWidget);
+    expect(find.text(CleanupStrings.trashNote), findsOneWidget);
+    expect(
+      find.text(CleanupStrings.skipReason(SkipReason.appOpen)),
+      findsOneWidget,
+    );
+    await t.tap(find.text(CleanupStrings.openTrash));
+    verify(() => bloc.add(const CleanupTrashOpened())).called(1);
+    await t.tap(find.text(CleanupStrings.backToReview));
+    verify(() => bloc.add(const CleanupReviewReopened())).called(1);
+  });
+
+  testWidgets('a result with nothing moved does not claim success', (t) async {
+    await pump(
+      t,
+      CleanupState(
+        status: CleanupStatus.done,
+        report: CleanReport(
+          moved: const [],
+          skipped: [SkippedItem(log, SkipReason.failed)],
+        ),
+      ),
+    );
+    expect(find.text(CleanupStrings.movedNothing), findsOneWidget);
+    expect(find.text(CleanupStrings.openTrash), findsNothing);
+  });
+
+  testBothThemes('a failure offers a retry', (t, dark) async {
+    await pump(
+      t,
+      const CleanupState(
+        status: CleanupStatus.failure,
+        failure: StorageFailure(),
+      ),
+      dark: dark,
+    );
+    await t.tap(find.text(CleanupStrings.retry));
+    verify(() => bloc.add(const CleanupScanRequested())).called(1);
+  });
+}
