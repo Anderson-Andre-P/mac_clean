@@ -7,6 +7,7 @@ import '../../../../core/constants/strings/access_strings.dart';
 import '../../../../core/dev_mode/dev_mode_bloc.dart';
 import '../../../../core/folders/folder_list.dart';
 import '../../../../core/folders/folders_bloc.dart';
+import '../../../../core/l10n/language/language_bloc.dart';
 import '../../../../core/limits/limits_bloc.dart';
 import '../../../../core/limits/limits_store.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -23,7 +24,7 @@ import '../settings_strings.dart';
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
-  static const _modes = [
+  static List<(ThemeMode, String)> get _modes => [
     (ThemeMode.system, SettingsStrings.themeSystem),
     (ThemeMode.light, SettingsStrings.themeLight),
     (ThemeMode.dark, SettingsStrings.themeDark),
@@ -44,7 +45,7 @@ class SettingsPage extends StatelessWidget {
             style: AppTypography.display.copyWith(color: c.textPrimary),
           ),
           SizedBox(height: AppSpacing.x2l),
-          const SectionOverline(SettingsStrings.appearance),
+          SectionOverline(SettingsStrings.appearance),
           SizedBox(height: AppSpacing.md),
           Wrap(
             spacing: AppSpacing.sm,
@@ -61,7 +62,25 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
           SizedBox(height: AppSpacing.x2l),
-          const SectionOverline(SettingsStrings.devMode),
+          SectionOverline(SettingsStrings.language),
+          SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final language in AppLanguage.values)
+                AppChip(
+                  key: ValueKey(language),
+                  label: SettingsStrings.languageName(language),
+                  selected: context.watch<LanguageBloc>().state == language,
+                  onSelected: (_) => context.read<LanguageBloc>().add(
+                    LanguageChanged(language),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.x2l),
+          SectionOverline(SettingsStrings.devMode),
           SizedBox(height: AppSpacing.sm),
           AppSwitch(
             value: context.select<DevModeBloc, bool>((b) => b.state.enabled),
@@ -75,7 +94,7 @@ class SettingsPage extends StatelessWidget {
             style: AppTypography.caption.copyWith(color: c.textSecondary),
           ),
           SizedBox(height: AppSpacing.x2l),
-          const SectionOverline(SettingsStrings.limits),
+          SectionOverline(SettingsStrings.limits),
           SizedBox(height: AppSpacing.sm),
           _LimitChoice(
             label: SettingsStrings.largeLabel,
@@ -101,7 +120,7 @@ class SettingsPage extends StatelessWidget {
             onSelected: (v) => bloc.add(IdleDaysChanged(v)),
           ),
           SizedBox(height: AppSpacing.x2l),
-          const SectionOverline(SettingsStrings.protectedFolders),
+          SectionOverline(SettingsStrings.protectedFolders),
           SizedBox(height: AppSpacing.sm),
           Text(
             SettingsStrings.protectedHint,
@@ -109,11 +128,11 @@ class SettingsPage extends StatelessWidget {
           ),
           const FolderListEditor(FolderList.protected),
           SizedBox(height: AppSpacing.x2l),
-          const SectionOverline(AccessStrings.title),
+          SectionOverline(AccessStrings.title),
           SizedBox(height: AppSpacing.sm),
           const DiskAccessCard(),
           SizedBox(height: AppSpacing.x2l),
-          const SectionOverline(SettingsStrings.about),
+          SectionOverline(SettingsStrings.about),
           SizedBox(height: AppSpacing.md),
           FutureBuilder<PackageInfo>(
             future: PackageInfo.fromPlatform(),
