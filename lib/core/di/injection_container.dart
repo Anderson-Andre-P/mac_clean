@@ -21,6 +21,7 @@ import '../system/disk_scanner.dart';
 import '../system/disk_usage_probe.dart';
 import '../system/git_probe.dart';
 import '../system/safe_trash.dart';
+import '../system/simulator_tool.dart';
 import '../system/system_gateway.dart';
 import '../theme/mode/theme_mode_bloc.dart';
 import '../utils/path_guard.dart';
@@ -52,6 +53,7 @@ Future<void> setupDependencies() async {
     ..registerSingleton<SystemGateway>(const MethodChannelSystemGateway())
     ..registerSingleton(const GitProbe())
     ..registerSingleton(const DiskUsageProbe())
+    ..registerFactory(() => SimulatorTool(sl()))
     ..registerLazySingleton(() => FoldersBloc(sl(), sl()))
     ..registerLazySingleton(() => DiskAccessBloc(sl()))
     ..registerLazySingleton(() => FinderBloc(sl()))
