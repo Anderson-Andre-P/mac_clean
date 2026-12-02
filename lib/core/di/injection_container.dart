@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/apps/apps_feature.dart';
 import '../../features/cleanup/cleanup_feature.dart';
 import '../logging/app_logger.dart';
 import '../logging/debug_app_logger.dart';
@@ -35,4 +36,5 @@ Future<void> setupDependencies() async {
     );
 
   registerCleanupFeature(sl);
+  registerAppsFeature(sl);
 }

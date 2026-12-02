@@ -21,6 +21,7 @@ class HomeShell extends StatelessWidget {
 
   static const _sections = [
     (Icons.cleaning_services_outlined, HomeStrings.cleanup),
+    (Icons.apps, HomeStrings.apps),
     (Icons.settings_outlined, HomeStrings.settings),
   ];
 

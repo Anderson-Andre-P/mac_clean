@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/di/injection_container.dart';
+import '../../features/apps/application/apps_bloc.dart';
+import '../../features/apps/presentation/pages/apps_page.dart';
 import '../../features/cleanup/application/cleanup_bloc.dart';
 import '../../features/cleanup/presentation/pages/cleanup_page.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
@@ -26,6 +28,17 @@ abstract final class AppRouter {
                 builder: (context, state) => BlocProvider(
                   create: (_) => sl<CleanupBloc>()..add(const CleanupStarted()),
                   child: const CleanupPage(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.apps,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => sl<AppsBloc>()..add(const AppsStarted()),
+                  child: const AppsPage(),
                 ),
               ),
             ],

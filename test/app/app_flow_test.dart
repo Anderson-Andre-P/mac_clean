@@ -4,6 +4,7 @@ import 'package:flutter_app_template/app/navigation/app_router.dart';
 import 'package:flutter_app_template/core/constants/keys/storage_keys.dart';
 import 'package:flutter_app_template/core/di/injection_container.dart';
 import 'package:flutter_app_template/core/theme/app_tokens.dart';
+import 'package:flutter_app_template/features/apps/presentation/apps_strings.dart';
 import 'package:flutter_app_template/features/cleanup/presentation/cleanup_strings.dart';
 import 'package:flutter_app_template/features/cleanup/presentation/pages/cleanup_page.dart';
 import 'package:flutter_app_template/features/home/presentation/home_strings.dart';
@@ -27,9 +28,11 @@ Future<void> _start(WidgetTester tester) async {
   );
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
     const MethodChannel('mac_clean/system'),
-    (call) async => call.method == 'diskSpace'
-        ? {'total': 494000000000, 'free': 94000000000}
-        : null,
+    (call) async => switch (call.method) {
+      'diskSpace' => {'total': 494000000000, 'free': 94000000000},
+      'installedApps' => <Object?>[],
+      _ => null,
+    },
   );
   await sl.reset();
   await setupDependencies();
@@ -61,6 +64,13 @@ void main() {
     expect(AppSpacing.lg, 16);
     expect(AppSizes.sidebar, 232);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the sidebar opens the apps', (t) async {
+    await _start(t);
+    await t.tap(find.text(HomeStrings.apps));
+    await t.pumpAndSettle();
+    expect(find.text(AppsStrings.emptyTitle), findsOneWidget);
   });
 
   testWidgets('settings shows the version and switches the theme', (t) async {
