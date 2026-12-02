@@ -64,6 +64,13 @@ enum SystemChannel {
           let apps = installedApps()
           DispatchQueue.main.async { result(apps) }
         }
+      case "revealInFinder":
+        guard let path = call.arguments as? String, FileManager.default.fileExists(atPath: path) else {
+          result(FlutterError(code: "bad_args", message: nil, details: nil))
+          return
+        }
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+        result(nil)
       case "pickFolder":
         let panel = NSOpenPanel()
         panel.canChooseFiles = false
