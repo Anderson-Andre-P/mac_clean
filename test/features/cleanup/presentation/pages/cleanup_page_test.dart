@@ -10,6 +10,7 @@ import 'package:mac_clean/core/utils/risk_level.dart';
 import 'package:mac_clean/features/cleanup/presentation/cleanup_keys.dart';
 import 'package:mac_clean/features/cleanup/presentation/cleanup_strings.dart';
 import 'package:mac_clean/features/cleanup/presentation/pages/cleanup_page.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -50,8 +51,12 @@ void main() {
     WidgetTester tester,
     CleanupState state, {
     bool dark = false,
+    Size size = const Size(1180, 760),
+    double textScale = 1,
   }) async {
-    useDesktopScreen(tester);
+    useDesktopScreen(tester, size);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
     whenListen(bloc, const Stream<CleanupState>.empty(), initialState: state);
     await pumpApp(
       tester,
@@ -60,6 +65,45 @@ void main() {
     );
     await tester.pump();
   }
+
+  group('every view, with larger text,', () {
+    final states = [
+      const CleanupState(
+        disk: DiskSpace(totalBytes: 494000000000, freeBytes: 94000000000),
+      ),
+      CleanupState(status: CleanupStatus.scanning, items: [app]),
+      review,
+      const CleanupState(status: CleanupStatus.review),
+      CleanupState(
+        status: CleanupStatus.done,
+        items: [log],
+        report: CleanReport(
+          moved: [app],
+          skipped: [SkippedItem(log, SkipReason.appOpen)],
+        ),
+      ),
+    ];
+    for (final size in windowSizes) {
+      testBothThemes('fits ${size.width.toInt()}x${size.height.toInt()}', (
+        t,
+        dark,
+      ) async {
+        for (final state in states) {
+          await pump(t, state, dark: dark, size: size, textScale: 1.5);
+          final expand = find.byKey(
+            CleanupKeys.expand(CleanCategory.appCaches),
+          );
+          if (expand.evaluate().isNotEmpty) {
+            await t.ensureVisible(expand);
+            await t.tap(expand);
+            await t.pump();
+          }
+          expect(t.takeException(), isNull, reason: '${state.status}');
+          await t.pumpWidget(const SizedBox());
+        }
+      });
+    }
+  });
 
   testBothThemes('home shows the disk and starts a scan', (t, dark) async {
     await pump(

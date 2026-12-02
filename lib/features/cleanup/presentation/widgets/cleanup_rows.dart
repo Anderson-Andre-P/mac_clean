@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/widgets/app_adaptive_row.dart';
 import '../../../../core/utils/byte_size.dart';
 import '../../../../core/widgets/app_badge.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -68,23 +69,21 @@ class CleanupItemRow extends StatelessWidget {
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(left: AppSpacing.x3l),
-    child: _Row(
-      leading: AppCheckbox(
-        key: CleanupKeys.checkItem(item),
-        value: selected,
-        onChanged: item.isSelectable
-            ? (_) => context.read<CleanupBloc>().add(CleanupItemToggled(item))
-            : null,
-      ),
-      title: item.name,
-      subtitle: item.rule.reasons[CleanupStrings.language] ?? '',
-      risk: item.rule.risk,
-      size: item.sizeBytes,
-      cleanKey: CleanupKeys.cleanItem(item),
-      onClean: item.isSelectable ? () => confirmCleanup(context, [item]) : null,
+  Widget build(BuildContext context) => _Row(
+    indent: AppSpacing.x2l,
+    leading: AppCheckbox(
+      key: CleanupKeys.checkItem(item),
+      value: selected,
+      onChanged: item.isSelectable
+          ? (_) => context.read<CleanupBloc>().add(CleanupItemToggled(item))
+          : null,
     ),
+    title: item.name,
+    subtitle: item.rule.reasons[CleanupStrings.language] ?? '',
+    risk: item.rule.risk,
+    size: item.sizeBytes,
+    cleanKey: CleanupKeys.cleanItem(item),
+    onClean: item.isSelectable ? () => confirmCleanup(context, [item]) : null,
   );
 }
 
@@ -98,6 +97,7 @@ class _Row extends StatelessWidget {
     required this.onClean,
     this.risk,
     this.trailing,
+    this.indent = 0,
   });
 
   final Widget leading;
@@ -108,67 +108,61 @@ class _Row extends StatelessWidget {
   final VoidCallback? onClean;
   final RiskLevel? risk;
   final Widget? trailing;
+  final double indent;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final risk = this.risk;
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
+    return AppAdaptiveRow(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg + indent,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.sm,
       ),
-      child: Row(
+      leading: leading,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          leading,
-          SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label.copyWith(color: c.textPrimary),
-                ),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(color: c.textSecondary),
-                ),
-              ],
-            ),
-          ),
-          if (risk != null) ...[
-            SizedBox(width: AppSpacing.md),
-            AppBadge(
-              label: CleanupStrings.risk(risk),
-              tone: switch (risk) {
-                RiskLevel.green => AppTone.success,
-                RiskLevel.amber => AppTone.alert,
-                RiskLevel.red => AppTone.danger,
-              },
-            ),
-          ],
-          SizedBox(width: AppSpacing.lg),
           Text(
-            formatBytes(size),
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: AppTypography.label.copyWith(color: c.textPrimary),
           ),
-          SizedBox(width: AppSpacing.lg),
-          AppButton(
-            key: cleanKey,
-            label: CleanupStrings.clean,
-            variant: AppButtonVariant.secondary,
-            size: AppButtonSize.sm,
-            expanded: false,
-            onPressed: onClean,
+          Text(
+            subtitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.caption.copyWith(color: c.textSecondary),
           ),
-          if (trailing != null) ...[SizedBox(width: AppSpacing.sm), trailing!],
         ],
       ),
+      trailing: [
+        if (risk != null)
+          AppBadge(
+            label: CleanupStrings.risk(risk),
+            tone: switch (risk) {
+              RiskLevel.green => AppTone.success,
+              RiskLevel.amber => AppTone.alert,
+              RiskLevel.red => AppTone.danger,
+            },
+          ),
+        Text(
+          formatBytes(size),
+          style: AppTypography.label.copyWith(color: c.textPrimary),
+        ),
+        AppButton(
+          key: cleanKey,
+          label: CleanupStrings.clean,
+          variant: AppButtonVariant.secondary,
+          size: AppButtonSize.sm,
+          expanded: false,
+          onPressed: onClean,
+        ),
+        ?trailing,
+      ],
     );
   }
 }

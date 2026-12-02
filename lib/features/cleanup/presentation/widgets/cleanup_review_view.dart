@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/widgets/app_adaptive_row.dart';
+import '../../../../core/widgets/app_page.dart';
 import '../../../../core/utils/byte_size.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_inline_alert.dart';
@@ -44,52 +46,38 @@ class CleanupReviewView extends StatelessWidget {
               ),
         ],
     ];
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.x2l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const CleanupTitle(CleanupStrings.reviewTitle),
-          if (state.unreadable.isNotEmpty) ...[
-            AppInlineAlert(
-              message: CleanupStrings.unreadable(state.unreadable.length),
-              tone: AppTone.alert,
-              icon: Icons.lock_outline,
-            ),
-            SizedBox(height: AppSpacing.md),
-          ],
-          if (rows.isEmpty)
-            Expanded(
-              child: Center(
-                child: AppEmptyView(
-                  icon: Icons.check_circle_outline,
-                  title: CleanupStrings.emptyTitle,
-                  message: CleanupStrings.emptyMessage,
-                  actionLabel: CleanupStrings.scanAgain,
-                  onAction: () => context.read<CleanupBloc>().add(
-                    const CleanupScanRequested(),
-                  ),
-                ),
-              ),
-            )
-          else ...[
-            const AppInlineAlert(
-              message: CleanupStrings.reviewHint,
-              tone: AppTone.info,
-              icon: Icons.info_outline,
-            ),
-            SizedBox(height: AppSpacing.lg),
-            Expanded(
-              child: ListView.builder(
-                itemCount: rows.length,
-                itemBuilder: (context, i) => rows[i](),
-              ),
-            ),
-            SizedBox(height: AppSpacing.lg),
-            _Footer(state: state),
-          ],
+    return AppPage(
+      header: [
+        const CleanupTitle(CleanupStrings.reviewTitle),
+        if (state.unreadable.isNotEmpty) ...[
+          AppInlineAlert(
+            message: CleanupStrings.unreadable(state.unreadable.length),
+            tone: AppTone.alert,
+            icon: Icons.lock_outline,
+          ),
+          SizedBox(height: AppSpacing.md),
         ],
-      ),
+        if (rows.isEmpty)
+          AppEmptyView(
+            icon: Icons.check_circle_outline,
+            title: CleanupStrings.emptyTitle,
+            message: CleanupStrings.emptyMessage,
+            actionLabel: CleanupStrings.scanAgain,
+            onAction: () =>
+                context.read<CleanupBloc>().add(const CleanupScanRequested()),
+          )
+        else ...[
+          const AppInlineAlert(
+            message: CleanupStrings.reviewHint,
+            tone: AppTone.info,
+            icon: Icons.info_outline,
+          ),
+          SizedBox(height: AppSpacing.lg),
+        ],
+      ],
+      itemCount: rows.length,
+      itemBuilder: (context, i) => rows[i](),
+      footer: rows.isEmpty ? null : _Footer(state: state),
     );
   }
 }
@@ -103,19 +91,17 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = state.selectedItems;
     final caches = state.allCaches;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            CleanupStrings.selection(
-              selected.length,
-              formatBytes(CleanupState.bytesOf(selected)),
-            ),
-            style: AppTypography.section.copyWith(
-              color: context.colors.textPrimary,
-            ),
-          ),
+    return AppAdaptiveRow(
+      body: Text(
+        CleanupStrings.selection(
+          selected.length,
+          formatBytes(CleanupState.bytesOf(selected)),
         ),
+        style: AppTypography.section.copyWith(
+          color: context.colors.textPrimary,
+        ),
+      ),
+      trailing: [
         AppButton(
           key: CleanupKeys.cleanAll,
           label: CleanupStrings.cleanAllCaches,
@@ -126,7 +112,6 @@ class _Footer extends StatelessWidget {
               ? null
               : () => confirmCleanup(context, caches, allCaches: true),
         ),
-        SizedBox(width: AppSpacing.md),
         AppButton(
           key: CleanupKeys.cleanSelected,
           label: CleanupStrings.cleanSelected,

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/widgets/app_page.dart';
 import '../../../../core/utils/byte_size.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -24,9 +25,8 @@ class CleanupHomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final disk = state.disk;
-    return ListView(
-      padding: EdgeInsets.all(AppSpacing.x2l),
-      children: [
+    return AppPage(
+      header: [
         const CleanupTitle(CleanupStrings.homeTitle),
         if (disk != null) ...[
           _DiskCard(disk: disk),
@@ -100,21 +100,25 @@ class _DiskCard extends StatelessWidget {
           SizedBox(height: AppSpacing.md),
           AppProgressBar(value: disk.usedShare),
           SizedBox(height: AppSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                CleanupStrings.diskUsage(
-                  formatBytes(disk.usedBytes),
-                  formatBytes(disk.totalBytes),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.lg,
+              children: [
+                Text(
+                  CleanupStrings.diskUsage(
+                    formatBytes(disk.usedBytes),
+                    formatBytes(disk.totalBytes),
+                  ),
+                  style: AppTypography.body.copyWith(color: c.textSecondary),
                 ),
-                style: AppTypography.body.copyWith(color: c.textSecondary),
-              ),
-              Text(
-                CleanupStrings.diskFree(formatBytes(disk.freeBytes)),
-                style: AppTypography.label.copyWith(color: c.textPrimary),
-              ),
-            ],
+                Text(
+                  CleanupStrings.diskFree(formatBytes(disk.freeBytes)),
+                  style: AppTypography.label.copyWith(color: c.textPrimary),
+                ),
+              ],
+            ),
           ),
         ],
       ),
