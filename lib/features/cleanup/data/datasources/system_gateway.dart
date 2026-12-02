@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
 import '../../../../core/error/app_exception.dart';
+import '../../domain/entities/disk_space.dart';
 
 /// What only macOS can do.
 abstract interface class SystemGateway {
@@ -9,6 +10,11 @@ abstract interface class SystemGateway {
 
   /// Whether any app in [bundleIds] is open.
   Future<bool> isAnyRunning(List<String> bundleIds);
+
+  Future<DiskSpace> diskSpace();
+
+  /// Shows the Trash in Finder; never empties it.
+  Future<void> openTrash();
 }
 
 final class MethodChannelSystemGateway implements SystemGateway {
@@ -36,6 +42,32 @@ final class MethodChannelSystemGateway implements SystemGateway {
       throw StorageException('Could not list open apps', cause: error);
     } on MissingPluginException catch (error) {
       throw StorageException('Open apps are unavailable', cause: error);
+    }
+  }
+
+  @override
+  Future<DiskSpace> diskSpace() async {
+    try {
+      final map = await _channel.invokeMapMethod<String, int>('diskSpace');
+      if (map case {'total': final total, 'free': final free}) {
+        return DiskSpace(totalBytes: total, freeBytes: free);
+      }
+      throw const StorageException('Invalid disk space');
+    } on PlatformException catch (error) {
+      throw StorageException('Could not read the disk', cause: error);
+    } on MissingPluginException catch (error) {
+      throw StorageException('Disk space is unavailable', cause: error);
+    }
+  }
+
+  @override
+  Future<void> openTrash() async {
+    try {
+      await _channel.invokeMethod<void>('openTrash');
+    } on PlatformException catch (error) {
+      throw StorageException('Could not open the Trash', cause: error);
+    } on MissingPluginException catch (error) {
+      throw StorageException('Trash is unavailable', cause: error);
     }
   }
 }

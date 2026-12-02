@@ -8,6 +8,7 @@ import 'package:flutter_app_template/features/cleanup/domain/entities/clean_cate
 import 'package:flutter_app_template/features/cleanup/domain/entities/clean_item.dart';
 import 'package:flutter_app_template/features/cleanup/domain/entities/clean_report.dart';
 import 'package:flutter_app_template/features/cleanup/domain/entities/clean_rule.dart';
+import 'package:flutter_app_template/features/cleanup/domain/entities/disk_space.dart';
 import 'package:flutter_app_template/features/cleanup/domain/entities/risk_level.dart';
 import 'package:flutter_app_template/features/cleanup/domain/repositories/cleanup_repository.dart';
 import 'package:flutter_app_template/features/cleanup/domain/services/path_guard.dart';
@@ -28,6 +29,13 @@ class _FakeSystem implements SystemGateway {
   @override
   Future<bool> isAnyRunning(List<String> bundleIds) async =>
       bundleIds.any(running.contains);
+
+  @override
+  Future<DiskSpace> diskSpace() async =>
+      const DiskSpace(totalBytes: 100, freeBytes: 40);
+
+  @override
+  Future<void> openTrash() async {}
 }
 
 CleanRule _rule({
@@ -215,6 +223,15 @@ void main() {
         itemAt('${root.path}/outside/f'),
       ]);
       expect(system.trashed, isEmpty);
+    });
+
+    test('leaves an app cache named after an open app', () async {
+      await write('${cache('com.app')}/f');
+      system.running.add('com.app');
+      final report = await repository([])
+          .moveToTrash([itemAt(cache('com.app'))]);
+      expect(system.trashed, isEmpty);
+      expect(report.skipped.single.reason, SkipReason.appOpen);
     });
 
     test('leaves the cache of an open app', () async {

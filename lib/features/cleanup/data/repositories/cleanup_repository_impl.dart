@@ -3,6 +3,7 @@ import '../../domain/entities/clean_category.dart';
 import '../../domain/entities/clean_item.dart';
 import '../../domain/entities/clean_report.dart';
 import '../../domain/entities/clean_rule.dart';
+import '../../domain/entities/disk_space.dart';
 import '../../domain/entities/risk_level.dart';
 import '../../domain/entities/scan_result.dart';
 import '../../domain/repositories/cleanup_repository.dart';
@@ -85,8 +86,8 @@ final class CleanupRepositoryImpl implements CleanupRepository {
     final skipped = <SkippedItem>[];
     for (final item in items) {
       try {
-        if (item.rule.closeApps.isNotEmpty &&
-            await _system.isAnyRunning(item.rule.closeApps)) {
+        final owners = _ownersOf(item);
+        if (owners.isNotEmpty && await _system.isAnyRunning(owners)) {
           skipped.add(SkippedItem(item, SkipReason.appOpen));
         } else if (!await _isStillSafe(item)) {
           skipped.add(SkippedItem(item, SkipReason.blocked));
@@ -100,6 +101,18 @@ final class CleanupRepositoryImpl implements CleanupRepository {
     }
     return CleanReport(moved: moved, skipped: skipped);
   }
+
+  /// App cache folders are named after the bundle id of their app.
+  static List<String> _ownersOf(CleanItem item) => [
+    ...item.rule.closeApps,
+    if (item.rule.category == CleanCategory.appCaches) item.name,
+  ];
+
+  @override
+  Future<DiskSpace> diskSpace() => _system.diskSpace();
+
+  @override
+  Future<void> openTrash() => _system.openTrash();
 
   /// Everything checked at scan time may have changed: check it again.
   Future<bool> _isStillSafe(CleanItem item) async {

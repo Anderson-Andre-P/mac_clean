@@ -18,7 +18,7 @@ final class ScanParams {
   final void Function(CleanItem item)? onItem;
 }
 
-final class ScanDisk implements UseCase<ScanResult, ScanParams> {
+class ScanDisk implements UseCase<ScanResult, ScanParams> {
   const ScanDisk(this._repository);
 
   final CleanupRepository _repository;
