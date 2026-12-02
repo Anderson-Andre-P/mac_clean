@@ -6,7 +6,7 @@ import 'package:flutter_app_template/features/cleanup/domain/entities/clean_item
 import 'package:flutter_app_template/features/cleanup/domain/entities/clean_report.dart';
 import 'package:flutter_app_template/features/cleanup/domain/entities/clean_rule.dart';
 import 'package:flutter_app_template/features/cleanup/domain/entities/disk_space.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/risk_level.dart';
+import 'package:flutter_app_template/core/utils/risk_level.dart';
 import 'package:flutter_app_template/features/cleanup/presentation/cleanup_keys.dart';
 import 'package:flutter_app_template/features/cleanup/presentation/cleanup_strings.dart';
 import 'package:flutter_app_template/features/cleanup/presentation/pages/cleanup_page.dart';

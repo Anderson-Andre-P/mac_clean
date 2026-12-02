@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_app_template/core/error/app_exception.dart';
 import 'package:flutter_app_template/features/cleanup/data/models/clean_rule_model.dart';
-import 'package:flutter_app_template/features/cleanup/domain/services/path_guard.dart';
+import 'package:flutter_app_template/core/utils/path_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, Object?> _json({Object? paths, Object? risk = 'green'}) => {

@@ -1,18 +1,9 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/skip_reason.dart';
 import 'clean_item.dart';
 
-/// Why an item stayed on disk.
-enum SkipReason {
-  /// Refused by the safety rules.
-  blocked,
-
-  /// The app that owns it is open.
-  appOpen,
-
-  /// The system could not move it.
-  failed,
-}
+export '../../../../core/utils/skip_reason.dart';
 
 final class SkippedItem extends Equatable {
   const SkippedItem(this.item, this.reason);

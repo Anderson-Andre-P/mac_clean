@@ -5,9 +5,16 @@
 /// default macOS volume does. Symbolic links are resolved by the data layer,
 /// right before the removal.
 final class PathGuard {
-  const PathGuard({required this.home, this.protectedPaths = const []});
+  const PathGuard({
+    required this.home,
+    this.applications = '/Applications',
+    this.protectedPaths = const [],
+  });
 
   final String home;
+
+  /// Where every user's apps are installed.
+  final String applications;
 
   /// Folders the user chose to never scan or remove (RF30).
   final List<String> protectedPaths;
@@ -77,6 +84,39 @@ final class PathGuard {
   /// An empty or too short home would turn the allow-list into the whole disk.
   bool get _isTrustedHome =>
       _isNormalized(home) && home.substring(1).split('/').length >= 2;
+
+  /// Folder of apps that directly holds the bundle at [path], or `null` when
+  /// [path] is not an app the user may uninstall.
+  String? appRootOf(String path) {
+    if (!_isTrustedHome || !_isNormalized(path)) return null;
+    if (!path.endsWith('.app')) return null;
+    if (protectedPaths.any(
+      (p) => _isSameOrInside(path, p) || _isSameOrInside(p, path),
+    )) {
+      return null;
+    }
+    for (final root in [applications, '$home/Applications']) {
+      if (_isInside(path, root) &&
+          !path.substring(root.length + 1).contains('/')) {
+        return root;
+      }
+    }
+    return null;
+  }
+
+  static const ownBundleId = 'com.macclean.app';
+  static const _xcode = 'com.apple.dt.Xcode';
+  static final _bundleId = RegExp(r'^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$');
+
+  /// Whether [id] is a well-formed bundle id: it becomes part of paths.
+  static bool isBundleId(String id) => _bundleId.hasMatch(id);
+
+  /// Apps that come with macOS, and this one, are never uninstalled. Xcode is
+  /// Apple's, but the user installs it.
+  static bool isRemovableBundle(String id) =>
+      isBundleId(id) &&
+      id != ownBundleId &&
+      (id == _xcode || !id.toLowerCase().startsWith('com.apple.'));
 
   static bool _isNormalized(String path) =>
       path.startsWith('/') &&

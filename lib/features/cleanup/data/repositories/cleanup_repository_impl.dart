@@ -1,15 +1,15 @@
-import '../../../../core/error/app_exception.dart';
 import '../../domain/entities/clean_category.dart';
 import '../../domain/entities/clean_item.dart';
 import '../../domain/entities/clean_report.dart';
 import '../../domain/entities/clean_rule.dart';
 import '../../domain/entities/disk_space.dart';
-import '../../domain/entities/risk_level.dart';
+import '../../../../core/utils/risk_level.dart';
 import '../../domain/entities/scan_result.dart';
 import '../../domain/repositories/cleanup_repository.dart';
-import '../../domain/services/path_guard.dart';
-import '../datasources/disk_scanner.dart';
-import '../datasources/system_gateway.dart';
+import '../../../../core/utils/path_guard.dart';
+import '../../../../core/system/disk_scanner.dart';
+import '../../../../core/system/safe_trash.dart';
+import '../../../../core/system/system_gateway.dart';
 
 final class CleanupRepositoryImpl implements CleanupRepository {
   const CleanupRepositoryImpl({
@@ -17,12 +17,14 @@ final class CleanupRepositoryImpl implements CleanupRepository {
     required this._guard,
     required this._scanner,
     required this._system,
+    required this._trash,
   });
 
   final Future<List<CleanRule>> Function() _loadRules;
   final PathGuard _guard;
   final DiskScanner _scanner;
   final SystemGateway _system;
+  final SafeTrash _trash;
 
   @override
   Future<ScanResult> scan({
@@ -85,18 +87,13 @@ final class CleanupRepositoryImpl implements CleanupRepository {
     final moved = <CleanItem>[];
     final skipped = <SkippedItem>[];
     for (final item in items) {
-      try {
-        final owners = _ownersOf(item);
-        if (owners.isNotEmpty && await _system.isAnyRunning(owners)) {
-          skipped.add(SkippedItem(item, SkipReason.appOpen));
-        } else if (!await _isStillSafe(item)) {
-          skipped.add(SkippedItem(item, SkipReason.blocked));
-        } else {
-          await _system.moveToTrash(item.path);
-          moved.add(item);
-        }
-      } on AppException {
-        skipped.add(SkippedItem(item, SkipReason.failed));
+      final reason = item.rule.risk == RiskLevel.red
+          ? SkipReason.blocked
+          : await _trash.move(item.path, owners: _ownersOf(item));
+      if (reason == null) {
+        moved.add(item);
+      } else {
+        skipped.add(SkippedItem(item, reason));
       }
     }
     return CleanReport(moved: moved, skipped: skipped);
@@ -109,18 +106,11 @@ final class CleanupRepositoryImpl implements CleanupRepository {
   ];
 
   @override
-  Future<DiskSpace> diskSpace() => _system.diskSpace();
+  Future<DiskSpace> diskSpace() async {
+    final (:total, :free) = await _system.diskSpace();
+    return DiskSpace(totalBytes: total, freeBytes: free);
+  }
 
   @override
   Future<void> openTrash() => _system.openTrash();
-
-  /// Everything checked at scan time may have changed: check it again.
-  Future<bool> _isStillSafe(CleanItem item) async {
-    if (item.rule.risk == RiskLevel.red || !_guard.canRemove(item.path)) {
-      return false;
-    }
-    if (!await _scanner.isUnlinked(item.path, _guard.home)) return false;
-    final info = await _scanner.inspect(item.path);
-    return !info.hasProtected && !info.unreadable;
-  }
 }

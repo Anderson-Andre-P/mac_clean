@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart';
 
-import '../../../../core/error/app_exception.dart';
-import '../../domain/entities/disk_space.dart';
+import '../error/app_exception.dart';
+
+/// Capacity of the startup disk, in bytes.
+typedef DiskCapacity = ({int total, int free});
 
 /// What only macOS can do.
 abstract interface class SystemGateway {
@@ -11,7 +13,7 @@ abstract interface class SystemGateway {
   /// Whether any app in [bundleIds] is open.
   Future<bool> isAnyRunning(List<String> bundleIds);
 
-  Future<DiskSpace> diskSpace();
+  Future<DiskCapacity> diskSpace();
 
   /// Shows the Trash in Finder; never empties it.
   Future<void> openTrash();
@@ -46,11 +48,11 @@ final class MethodChannelSystemGateway implements SystemGateway {
   }
 
   @override
-  Future<DiskSpace> diskSpace() async {
+  Future<DiskCapacity> diskSpace() async {
     try {
       final map = await _channel.invokeMapMethod<String, int>('diskSpace');
       if (map case {'total': final total, 'free': final free}) {
-        return DiskSpace(totalBytes: total, freeBytes: free);
+        return (total: total, free: free);
       }
       throw const StorageException('Invalid disk space');
     } on PlatformException catch (error) {

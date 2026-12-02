@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'clean_rule.dart';
-import 'risk_level.dart';
+import '../../../../core/utils/risk_level.dart';
 
 /// Something found on disk that matches a [CleanRule].
 final class CleanItem extends Equatable {

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'clean_category.dart';
-import 'risk_level.dart';
+import '../../../../core/utils/risk_level.dart';
 
 /// Declarative description of where removable data lives (RNF20).
 final class CleanRule extends Equatable {

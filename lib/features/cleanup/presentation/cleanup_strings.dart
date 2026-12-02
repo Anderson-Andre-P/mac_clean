@@ -1,6 +1,6 @@
 import '../domain/entities/clean_category.dart';
 import '../domain/entities/clean_report.dart';
-import '../domain/entities/risk_level.dart';
+import '../../../core/utils/risk_level.dart';
 
 /// User-facing copy of the cleanup feature (pt-BR).
 abstract final class CleanupStrings {

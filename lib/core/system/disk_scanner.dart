@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import '../../domain/services/path_guard.dart';
+import '../utils/path_guard.dart';
 
 /// What a folder walk found.
 typedef TreeInfo = ({int sizeBytes, bool hasProtected, bool unreadable});

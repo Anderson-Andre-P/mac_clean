@@ -1,4 +1,4 @@
-import 'package:flutter_app_template/features/cleanup/domain/services/path_guard.dart';
+import 'package:flutter_app_template/core/utils/path_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -108,6 +108,48 @@ void main() {
 
     test('ignores ordinary files', () {
       expect(PathGuard.isProtectedName('cache.db'), isFalse);
+    });
+  });
+
+  group('apps', () {
+    const apps = PathGuard(
+      home: '/Users/ana',
+      protectedPaths: ['/Applications/Keep.app'],
+    );
+
+    test('only bundles directly inside an applications folder', () {
+      expect(apps.appRootOf('/Applications/Zoom.app'), '/Applications');
+      expect(
+        apps.appRootOf('/Users/ana/Applications/Zoom.app'),
+        '/Users/ana/Applications',
+      );
+      for (final path in [
+        '/Applications',
+        '/Applications/Zoom',
+        '/Applications/Utilities/Terminal.app',
+        '/Applications/../System/Applications/Mail.app',
+        '/System/Applications/Mail.app',
+        '/Users/ana/Documents/Zoom.app',
+        '/Applications/Keep.app',
+      ]) {
+        expect(apps.appRootOf(path), isNull, reason: path);
+      }
+    });
+
+    test('never what comes with macOS, nor itself, nor a malformed id', () {
+      for (final id in [
+        'com.apple.Safari',
+        'COM.APPLE.mail',
+        'com.macclean.app',
+        '',
+        'nodots',
+        '../x.y',
+        'com.a/b',
+      ]) {
+        expect(PathGuard.isRemovableBundle(id), isFalse, reason: id);
+      }
+      expect(PathGuard.isRemovableBundle('us.zoom.xos'), isTrue);
+      expect(PathGuard.isRemovableBundle('com.apple.dt.Xcode'), isTrue);
     });
   });
 }

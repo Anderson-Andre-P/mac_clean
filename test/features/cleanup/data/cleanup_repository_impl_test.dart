@@ -1,17 +1,17 @@
 import 'dart:io';
 
 import 'package:flutter_app_template/core/error/app_exception.dart';
-import 'package:flutter_app_template/features/cleanup/data/datasources/disk_scanner.dart';
-import 'package:flutter_app_template/features/cleanup/data/datasources/system_gateway.dart';
+import 'package:flutter_app_template/core/system/disk_scanner.dart';
+import 'package:flutter_app_template/core/system/safe_trash.dart';
+import 'package:flutter_app_template/core/system/system_gateway.dart';
 import 'package:flutter_app_template/features/cleanup/data/repositories/cleanup_repository_impl.dart';
 import 'package:flutter_app_template/features/cleanup/domain/entities/clean_category.dart';
 import 'package:flutter_app_template/features/cleanup/domain/entities/clean_item.dart';
 import 'package:flutter_app_template/features/cleanup/domain/entities/clean_report.dart';
 import 'package:flutter_app_template/features/cleanup/domain/entities/clean_rule.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/disk_space.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/risk_level.dart';
+import 'package:flutter_app_template/core/utils/risk_level.dart';
 import 'package:flutter_app_template/features/cleanup/domain/repositories/cleanup_repository.dart';
-import 'package:flutter_app_template/features/cleanup/domain/services/path_guard.dart';
+import 'package:flutter_app_template/core/utils/path_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Records instead of removing: tests never touch the real Trash (RNF21).
@@ -31,8 +31,7 @@ class _FakeSystem implements SystemGateway {
       bundleIds.any(running.contains);
 
   @override
-  Future<DiskSpace> diskSpace() async =>
-      const DiskSpace(totalBytes: 100, freeBytes: 40);
+  Future<DiskCapacity> diskSpace() async => (total: 100, free: 40);
 
   @override
   Future<void> openTrash() async {}
@@ -77,12 +76,17 @@ void main() {
   CleanupRepository repository(
     List<CleanRule> rules, {
     List<String> protectedPaths = const [],
-  }) => CleanupRepositoryImpl(
-    loadRules: () async => rules,
-    guard: PathGuard(home: home, protectedPaths: protectedPaths),
-    scanner: const DiskScanner(),
-    system: system,
-  );
+  }) {
+    final guard = PathGuard(home: home, protectedPaths: protectedPaths);
+    const scanner = DiskScanner();
+    return CleanupRepositoryImpl(
+      loadRules: () async => rules,
+      guard: guard,
+      scanner: scanner,
+      system: system,
+      trash: SafeTrash(guard: guard, scanner: scanner, system: system),
+    );
+  }
 
   Future<List<String>> scanNames(CleanupRepository repo) async {
     final result = await repo.scan(

@@ -11,7 +11,7 @@ import '../../../../core/widgets/app_checkbox.dart';
 import '../../application/cleanup_bloc.dart';
 import '../../domain/entities/clean_category.dart';
 import '../../domain/entities/clean_item.dart';
-import '../../domain/entities/risk_level.dart';
+import '../../../../core/utils/risk_level.dart';
 import '../bloc/expanded_categories_bloc.dart';
 import '../cleanup_keys.dart';
 import '../cleanup_strings.dart';

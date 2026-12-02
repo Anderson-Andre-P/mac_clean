@@ -3,7 +3,7 @@ import 'dart:convert';
 import '../../../../core/error/app_exception.dart';
 import '../../domain/entities/clean_category.dart';
 import '../../domain/entities/clean_rule.dart';
-import '../../domain/entities/risk_level.dart';
+import '../../../../core/utils/risk_level.dart';
 
 /// Reads the declarative rules file. A malformed rule is dropped (it removes
 /// nothing); only an unusable file throws.
