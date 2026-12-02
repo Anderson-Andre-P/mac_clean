@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/strings/failure_strings.dart';
 import '../../../../core/folders/folder_list.dart';
 import '../../../../core/folders/folders_bloc.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -53,7 +54,7 @@ class InventoryPage extends StatelessWidget {
             ),
             SizedBox(height: AppSpacing.xl),
             if (state.kind == InventoryKind.projects) ...[
-              const SectionOverline(InventoryStrings.projectFolders),
+              SectionOverline(InventoryStrings.projectFolders),
               SizedBox(height: AppSpacing.sm),
               const FolderListEditor(FolderList.projects),
               SizedBox(height: AppSpacing.xl),
@@ -82,11 +83,11 @@ class InventoryPage extends StatelessWidget {
     }
     if (!state.removing) return null;
     return state.kind == InventoryKind.simulators
-        ? const AppProgress(
+        ? AppProgress(
             title: InventoryStrings.removing,
             message: InventoryStrings.deletingMessage,
           )
-        : const AppProgress(
+        : AppProgress(
             title: InventoryStrings.moving,
             message: InventoryStrings.movingMessage,
           );
@@ -130,7 +131,7 @@ class InventoryPage extends StatelessWidget {
     final text = switch (state.status) {
       _ when needsFolder => InventoryStrings.noFolders,
       InventoryStatus.failure =>
-        '${InventoryStrings.failureTitle}. ${state.failure?.message ?? ''}',
+        '${InventoryStrings.failureTitle}. ${FailureStrings.of(state.failure)}',
       InventoryStatus.ready => InventoryStrings.summary(
         state.items.length,
         formatBytes(state.items.fold(0, (sum, i) => sum + i.sizeBytes)),
@@ -151,7 +152,7 @@ class InventoryPage extends StatelessWidget {
   static void _show(BuildContext context, InventoryNotice notice) {
     final skipped = notice.skipped;
     if (notice.failure case final failure?) {
-      AppSnackbar.error(context, failure.message);
+      AppSnackbar.error(context, FailureStrings.of(failure));
     } else if (skipped != null) {
       AppSnackbar.warning(
         context,

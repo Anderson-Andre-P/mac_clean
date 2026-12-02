@@ -2,127 +2,116 @@ import '../../../core/utils/risk_level.dart';
 import '../../../core/utils/skip_reason.dart';
 import '../domain/entities/inventory_item.dart';
 import '../domain/entities/inventory_kind.dart';
+import '../../../core/l10n/l10n.dart';
 
-/// User-facing copy of the inventory feature (pt-BR).
+/// User-facing copy of the inventory feature.
 abstract final class InventoryStrings {
   static String title(InventoryKind kind) => switch (kind) {
-    InventoryKind.projects => 'Projetos e builds',
-    InventoryKind.packages => 'APKs e AABs',
-    InventoryKind.emulators => 'Emuladores Android',
-    InventoryKind.simulators => 'Simuladores iOS',
-    InventoryKind.largeFiles => 'Arquivos grandes',
-    InventoryKind.duplicates => 'Duplicados',
-    InventoryKind.installers => 'Instaladores',
-    InventoryKind.oldDownloads => 'Downloads antigos',
+    InventoryKind.projects => L10n.current.inventoryTitleProjects,
+    InventoryKind.packages => L10n.current.inventoryTitlePackages,
+    InventoryKind.emulators => L10n.current.inventoryTitleEmulators,
+    InventoryKind.simulators => L10n.current.inventoryTitleSimulators,
+    InventoryKind.largeFiles => L10n.current.inventoryTitleLargeFiles,
+    InventoryKind.duplicates => L10n.current.inventoryTitleDuplicates,
+    InventoryKind.installers => L10n.current.inventoryTitleInstallers,
+    InventoryKind.oldDownloads => L10n.current.inventoryTitleOldDownloads,
   };
   static String hint(InventoryKind kind) => switch (kind) {
-    InventoryKind.projects =>
-      'Pastas geradas (build, node_modules, Pods) dos seus projetos. '
-          'Código-fonte, .git e chaves nunca entram.',
-    InventoryKind.packages =>
-      'Pacotes em Downloads, Mesa, Documentos e nas pastas de projetos. Confira '
-          'se não é um release que você ainda usa.',
-    InventoryKind.emulators =>
-      'Apague o emulador inteiro, resete para o estado de fábrica ou limpe só o '
-          'cache. Feche o emulador antes; o Android Studio não é necessário.',
-    InventoryKind.simulators =>
-      'Simuladores do Xcode, apagados pela ferramenta da Apple. Não vão para a '
-          'Lixeira: a exclusão é definitiva. Feche o simulador antes.',
-    InventoryKind.largeFiles =>
-      'Arquivos pessoais a partir do tamanho escolhido em Configurações. A '
-          'Biblioteca e repositórios ficam de fora.',
-    InventoryKind.duplicates =>
-      'Arquivos idênticos com 10 MB ou mais. A última cópia nunca é removida.',
-    InventoryKind.installers =>
-      'Arquivos .dmg, .pkg, .iso, .xip e .zip em Downloads, Mesa e '
-          'Documentos. Um .zip pode guardar algo seu: confira antes.',
-    InventoryKind.oldDownloads =>
-      'Arquivos em Downloads sem alteração há mais tempo que o prazo escolhido '
-          'em Configurações.',
+    InventoryKind.projects => L10n.current.inventoryHintProjects,
+    InventoryKind.packages => L10n.current.inventoryHintPackages,
+    InventoryKind.emulators => L10n.current.inventoryHintEmulators,
+    InventoryKind.simulators => L10n.current.inventoryHintSimulators,
+    InventoryKind.largeFiles => L10n.current.inventoryHintLargeFiles,
+    InventoryKind.duplicates => L10n.current.inventoryHintDuplicates,
+    InventoryKind.installers => L10n.current.inventoryHintInstallers,
+    InventoryKind.oldDownloads => L10n.current.inventoryHintOldDownloads,
   };
-  static const oneByOne = 'Cada item é removido individualmente.';
-  static const search = 'Procurar';
-  static const searchAgain = 'Procurar de novo';
-  static const searchingTitle = 'Varredura em andamento';
+  static String get oneByOne => L10n.current.inventoryOneByOne;
+  static String get search => L10n.current.inventorySearch;
+  static String get searchAgain => L10n.current.inventorySearchAgain;
+  static String get searchingTitle => L10n.current.inventorySearchingTitle;
   static String searching(InventoryKind kind) =>
-      'Procurando em ${title(kind)}. Isso pode levar alguns minutos e nada é '
-      'removido nesta etapa.';
-  static const removing = 'Removendo…';
-  static const deletingMessage =
-      'O simulador é conferido antes de ser apagado.';
-  static const moving = 'Movendo para a Lixeira…';
-  static const movingMessage = 'O item é conferido de novo antes de ir.';
-  static const cancel = 'Cancelar';
-  static const emptyTitle = 'Nada encontrado';
-  static const emptyMessage = 'Não há nada para remover aqui.';
-  static const noFolders = 'Escolha ao menos uma pasta para procurar projetos.';
-  static const projectFolders = 'Pastas de projetos';
-  static const failureTitle = 'Não deu certo';
-  static const move = 'Mover para a Lixeira';
+      L10n.current.inventorySearching(title(kind));
+  static String get removing => L10n.current.inventoryRemoving;
+  static String get deletingMessage => L10n.current.inventoryDeletingMessage;
+  static String get moving => L10n.current.inventoryMoving;
+  static String get movingMessage => L10n.current.inventoryMovingMessage;
+  static String get cancel => L10n.current.inventoryCancel;
+  static String get emptyTitle => L10n.current.inventoryEmptyTitle;
+  static String get emptyMessage => L10n.current.inventoryEmptyMessage;
+  static String get noFolders => L10n.current.inventoryNoFolders;
+  static String get projectFolders => L10n.current.inventoryProjectFolders;
+  static String get failureTitle => L10n.current.inventoryFailureTitle;
+  static String get move => L10n.current.inventoryMove;
 
-  static String summary(int n, String size) =>
-      '${n == 1 ? '1 item' : '$n itens'} · $size';
+  static String summary(int n, String size) => n == 1
+      ? L10n.current.inventorySummaryOne(size)
+      : L10n.current.inventorySummaryOther(n, size);
   static String type(InventoryType type) => switch (type) {
-    InventoryType.build => 'Build',
-    InventoryType.dependencies => 'Dependências',
-    InventoryType.package => 'Pacote Android',
-    InventoryType.emulator => 'Emulador com dados',
-    InventoryType.emulatorCache => 'Só o cache',
-    InventoryType.emulatorData => 'Só os dados: volta ao estado de fábrica',
-    InventoryType.simulator => 'Simulador com apps e dados',
-    InventoryType.file => 'Arquivo',
-    InventoryType.duplicate => 'Cópia',
-    InventoryType.installer => 'Instalador',
-    InventoryType.download => 'Download',
+    InventoryType.build => L10n.current.inventoryTypeBuild,
+    InventoryType.dependencies => L10n.current.inventoryTypeDependencies,
+    InventoryType.package => L10n.current.inventoryTypePackage,
+    InventoryType.emulator => L10n.current.inventoryTypeEmulator,
+    InventoryType.emulatorCache => L10n.current.inventoryTypeEmulatorCache,
+    InventoryType.emulatorData => L10n.current.inventoryTypeEmulatorData,
+    InventoryType.simulator => L10n.current.inventoryTypeSimulator,
+    InventoryType.file => L10n.current.inventoryTypeFile,
+    InventoryType.duplicate => L10n.current.inventoryTypeDuplicate,
+    InventoryType.installer => L10n.current.inventoryTypeInstaller,
+    InventoryType.download => L10n.current.inventoryTypeDownload,
   };
   static String risk(RiskLevel risk) => switch (risk) {
-    RiskLevel.green => 'Seguro',
-    RiskLevel.amber => 'Revise',
-    RiskLevel.red => 'Bloqueado',
+    RiskLevel.green => L10n.current.inventoryRiskGreen,
+    RiskLevel.amber => L10n.current.inventoryRiskAmber,
+    RiskLevel.red => L10n.current.inventoryRiskRed,
   };
-  static String modified(DateTime d) =>
-      'alterado em ${'${d.day}'.padLeft(2, '0')}/'
-      '${'${d.month}'.padLeft(2, '0')}/${d.year}';
-  static const reset = 'Resetar emulador';
-  static const deleteForever = 'Apagar definitivamente';
+  static String modified(DateTime d) => modifiedOn(
+    '${d.day}'.padLeft(2, '0'),
+    '${d.month}'.padLeft(2, '0'),
+    d.year,
+  );
+  static String modifiedOn(String day, String month, int year) =>
+      L10n.current.inventoryModifiedOn(day, month, year);
+  static String get reset => L10n.current.inventoryReset;
+  static String get deleteForever => L10n.current.inventoryDeleteForever;
   static String action(InventoryItem item) => switch (item.type) {
     InventoryType.emulatorData => reset,
     InventoryType.simulator => deleteForever,
     _ => move,
   };
   static String confirmTitle(InventoryItem item) => switch (item.type) {
-    InventoryType.emulatorData => 'Resetar "${item.name}"?',
-    InventoryType.simulator => 'Apagar "${item.name}" para sempre?',
-    _ => 'Mover "${item.name}"?',
+    InventoryType.emulatorData =>
+      L10n.current.inventoryConfirmTitleEmulatorData(item.name),
+    InventoryType.simulator => L10n.current.inventoryConfirmTitleSimulator(
+      item.name,
+    ),
+    _ => L10n.current.inventoryConfirmTitle(item.name),
   };
   static String confirmMessage(InventoryItem item, String size) {
     if (item.isPermanent) {
-      return '$size. O simulador e os apps e dados dentro dele serão apagados '
-          'para sempre. Não vão para a Lixeira e não é possível desfazer.';
+      return L10n.current.inventoryConfirmSimulator(size);
     }
     final note = switch (item.type) {
-      InventoryType.emulator =>
-        'Os apps e dados dentro do emulador vão junto. ',
+      InventoryType.emulator => L10n.current.inventoryConfirmMessageEmulator,
       InventoryType.emulatorData =>
-        'Apps, contas, dados e snapshots voltam ao estado de fábrica na próxima '
-            'abertura. O cartão SD e as configurações ficam. ',
-      InventoryType.dependencies => 'Serão baixadas de novo quando precisar. ',
-      InventoryType.build => 'Será gerado de novo no próximo build. ',
+        L10n.current.inventoryConfirmMessageEmulatorData,
+      InventoryType.dependencies =>
+        L10n.current.inventoryConfirmMessageDependencies,
+      InventoryType.build => L10n.current.inventoryConfirmMessageBuild,
       _ => '',
     };
-    return '$size. ${note}Você pode restaurar pela Lixeira enquanto ela não for '
-        'esvaziada.';
+    return L10n.current.inventoryConfirmMove(size, note);
   }
 
   static String done(InventoryItem item, String size) => switch (item.type) {
-    InventoryType.emulatorData => 'Emulador resetado: $size na Lixeira',
-    InventoryType.simulator => 'Simulador apagado: $size',
-    _ => '$size movidos para a Lixeira',
+    InventoryType.emulatorData => L10n.current.inventoryDoneEmulatorData(size),
+    InventoryType.simulator => L10n.current.inventoryDoneSimulator(size),
+    _ => L10n.current.inventoryDone(size),
   };
-  static const notMoved = 'Nada foi removido';
+  static String get notMoved => L10n.current.inventoryNotMoved;
   static String reason(SkipReason reason) => switch (reason) {
-    SkipReason.blocked => 'Bloqueado pela proteção.',
-    SkipReason.appOpen => 'Está aberto. Feche e tente de novo.',
-    SkipReason.failed => 'O macOS não permitiu.',
+    SkipReason.blocked => L10n.current.inventoryReasonBlocked,
+    SkipReason.appOpen => L10n.current.inventoryReasonAppOpen,
+    SkipReason.failed => L10n.current.inventoryReasonFailed,
   };
 }
