@@ -26,15 +26,11 @@ enum AppButtonVariant {
   /// Tertiary or reversible action.
   ghost,
 
-  /// Irreversible action — always confirmed in a dialog.
+  /// Removes something — solid red, always confirmed or reversible.
   destructive,
 
   /// Concludes a task with a positive outcome ("Concluir", "Aprovar").
   success,
-
-  /// Destructive action at the end of a settings list (e.g. sign out):
-  /// danger text on the danger-subtle surface, no border.
-  destructiveTonal,
 }
 
 /// xs: action inside a table row · sm: action chip, filter bar ·
@@ -169,7 +165,7 @@ class AppButton extends StatelessWidget {
 
   /// Colours per variant (design system, sections 22 and 30). Pressed: a
   /// filled button darkens; an outlined or text one gains the tint of its
-  /// colour (the primary tint, or the danger tint for destructive).
+  /// primary tint.
   ({Color bg, Color fg, Color? border}) _look(AppColors c, bool pressed) {
     if (!_enabled && !loading) {
       return (bg: c.sunken, fg: c.textDisabled, border: null);
@@ -208,18 +204,13 @@ class AppButton extends StatelessWidget {
         border: null,
       ),
       AppButtonVariant.destructive => (
-        bg: pressed ? c.dangerSubtle : Colors.transparent,
-        fg: c.danger,
-        border: c.danger,
+        bg: pressed ? c.dangerSolidPressed : c.dangerSolid,
+        fg: c.onDangerSolid,
+        border: null,
       ),
       AppButtonVariant.success => (
         bg: pressed ? _darken(c.success) : c.success,
         fg: c.onPrimary,
-        border: null,
-      ),
-      AppButtonVariant.destructiveTonal => (
-        bg: pressed ? darker(c.danger, c.dangerSubtle) : c.dangerSubtle,
-        fg: c.danger,
         border: null,
       ),
     };

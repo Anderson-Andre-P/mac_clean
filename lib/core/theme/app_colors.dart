@@ -33,6 +33,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.alertText,
     required this.danger,
     required this.dangerSubtle,
+    required this.dangerSolid,
+    required this.dangerSolidPressed,
+    required this.onDangerSolid,
     required this.info,
     required this.infoSubtle,
     required this.scrim,
@@ -123,6 +126,15 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Error band / badge background.
   final Color dangerSubtle;
 
+  /// Fill of red buttons: dark enough for white text in both themes.
+  final Color dangerSolid;
+
+  /// Pressed state of [dangerSolid].
+  final Color dangerSolidPressed;
+
+  /// Text and icons on [dangerSolid].
+  final Color onDangerSolid;
+
   /// System information, contextual tip.
   final Color info;
 
@@ -169,6 +181,9 @@ class AppColors extends ThemeExtension<AppColors> {
     alertText: Color(0xFF946200),
     danger: Color(0xFFC81E1E),
     dangerSubtle: Color(0xFFFDE7E7),
+    dangerSolid: Color(0xFFC81E1E),
+    dangerSolidPressed: Color(0xFFA51616),
+    onDangerSolid: Color(0xFFFFFFFF),
     info: Color(0xFF0E7490),
     infoSubtle: Color(0xFFE2F1F5),
     scrim: Color(0x6B0B1628),
@@ -205,6 +220,9 @@ class AppColors extends ThemeExtension<AppColors> {
     alertText: Color(0xFFF0B54B),
     danger: Color(0xFFF27A7A),
     dangerSubtle: Color(0xFF3A1A1C),
+    dangerSolid: Color(0xFFD32F2F),
+    dangerSolidPressed: Color(0xFFB71C1C),
+    onDangerSolid: Color(0xFFFFFFFF),
     info: Color(0xFF5FC6DE),
     infoSubtle: Color(0xFF12303A),
     scrim: Color(0x6B0B1628),
@@ -242,6 +260,9 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? alertText,
     Color? danger,
     Color? dangerSubtle,
+    Color? dangerSolid,
+    Color? dangerSolidPressed,
+    Color? onDangerSolid,
     Color? info,
     Color? infoSubtle,
     Color? scrim,
@@ -276,6 +297,9 @@ class AppColors extends ThemeExtension<AppColors> {
     alertText: alertText ?? this.alertText,
     danger: danger ?? this.danger,
     dangerSubtle: dangerSubtle ?? this.dangerSubtle,
+    dangerSolid: dangerSolid ?? this.dangerSolid,
+    dangerSolidPressed: dangerSolidPressed ?? this.dangerSolidPressed,
+    onDangerSolid: onDangerSolid ?? this.onDangerSolid,
     info: info ?? this.info,
     infoSubtle: infoSubtle ?? this.infoSubtle,
     scrim: scrim ?? this.scrim,
@@ -319,6 +343,13 @@ class AppColors extends ThemeExtension<AppColors> {
       alertText: Color.lerp(alertText, other.alertText, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       dangerSubtle: Color.lerp(dangerSubtle, other.dangerSubtle, t)!,
+      dangerSolid: Color.lerp(dangerSolid, other.dangerSolid, t)!,
+      dangerSolidPressed: Color.lerp(
+        dangerSolidPressed,
+        other.dangerSolidPressed,
+        t,
+      )!,
+      onDangerSolid: Color.lerp(onDangerSolid, other.onDangerSolid, t)!,
       info: Color.lerp(info, other.info, t)!,
       infoSubtle: Color.lerp(infoSubtle, other.infoSubtle, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,

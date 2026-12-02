@@ -17,16 +17,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('destructiveTonal is a borderless danger-subtle button', (
+  testBothThemes('destructive is solid red with white text', (
     tester,
+    dark,
   ) async {
+    final c = dark ? AppColors.dark : AppColors.light;
     await pumpApp(
       tester,
       AppButton(
-        label: 'Sair',
-        variant: AppButtonVariant.destructiveTonal,
+        label: 'Mover',
+        variant: AppButtonVariant.destructive,
         onPressed: () {},
       ),
+      dark: dark,
     );
     final material = tester.widget<Material>(
       find.descendant(
@@ -34,10 +37,11 @@ void main() {
         matching: find.byType(Material),
       ),
     );
-    expect(material.color, AppColors.light.dangerSubtle);
-    expect((material.shape! as RoundedRectangleBorder).side, BorderSide.none);
-    final text = tester.widget<Text>(find.text('Sair'));
-    expect(text.style!.color, AppColors.light.danger);
+    expect(material.color, c.dangerSolid);
+    expect(
+      tester.widget<Text>(find.text('Mover')).style!.color,
+      const Color(0xFFFFFFFF),
+    );
   });
 
   testWidgets('tapping calls onPressed', (tester) async {
