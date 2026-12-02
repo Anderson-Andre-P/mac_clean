@@ -1,0 +1,39 @@
+name: Problema
+description: Algo não funciona como deveria
+title: 'bug: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Não inclua nomes de arquivos ou caminhos pessoais.
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu e o que era esperado
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do Mac Clean
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: Versão do macOS e processador
+      placeholder: macOS 15.1, Apple Silicon
+    validations:
+      required: true
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Segurança
+      options:
+        - label: O app removeu algo que não deveria

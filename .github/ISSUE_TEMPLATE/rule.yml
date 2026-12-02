@@ -1,0 +1,24 @@
+name: Regra de limpeza
+description: Um cache ou log que o app deveria encontrar
+title: 'regra: '
+labels: [enhancement]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: App ou ferramenta
+    validations:
+      required: true
+  - type: textarea
+    id: paths
+    attributes:
+      label: Pastas
+      placeholder: ~/Library/Caches/Exemplo
+    validations:
+      required: true
+  - type: textarea
+    id: safe
+    attributes:
+      label: Como o conteúdo é recriado e o que se perde
+    validations:
+      required: true
