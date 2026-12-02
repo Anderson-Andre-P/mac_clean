@@ -1,0 +1,94 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mac_clean/features/space_map/application/space_map_bloc.dart';
+import 'package:mac_clean/features/space_map/domain/entities/space_entry.dart';
+import 'package:mac_clean/features/space_map/presentation/pages/space_map_page.dart';
+import 'package:mac_clean/features/space_map/presentation/space_map_keys.dart';
+import 'package:mac_clean/features/space_map/presentation/space_map_strings.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/desktop_screen.dart';
+import '../../../../helpers/pump_app.dart';
+
+class MockSpaceMapBloc extends MockBloc<SpaceMapEvent, SpaceMapState>
+    implements SpaceMapBloc {}
+
+void main() {
+  const entries = [
+    SpaceEntry(
+      path: '/h/Library',
+      isFolder: true,
+      sizeBytes: 5000000000,
+      partial: true,
+    ),
+    SpaceEntry(path: '/h/Pictures', isFolder: true),
+  ];
+  late MockSpaceMapBloc bloc;
+
+  setUpAll(() => registerFallbackValue(const SpaceMapOpened()));
+  setUp(() => bloc = MockSpaceMapBloc());
+
+  Future<void> pump(
+    WidgetTester t,
+    SpaceMapState state, {
+    Size size = const Size(1180, 760),
+    double textScale = 1,
+    bool dark = false,
+  }) async {
+    useDesktopScreen(t, size);
+    t.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(t.platformDispatcher.clearAllTestValues);
+    whenListen(bloc, const Stream<SpaceMapState>.empty(), initialState: state);
+    await pumpApp(
+      t,
+      BlocProvider<SpaceMapBloc>.value(
+        value: bloc,
+        child: const SpaceMapPage(),
+      ),
+      dark: dark,
+    );
+  }
+
+  for (final size in windowSizes) {
+    testBothThemes('fits $size with larger text', (t, dark) async {
+      for (final status in SpaceMapStatus.values) {
+        await pump(
+          t,
+          SpaceMapState(
+            status: status,
+            trail: const ['/h', '/h/x'],
+            entries: status == SpaceMapStatus.measuring ? entries : const [],
+          ),
+          size: size,
+          textScale: 1.5,
+          dark: dark,
+        );
+        expect(t.takeException(), isNull, reason: '$status');
+      }
+    });
+  }
+
+  testWidgets('starts, opens a folder and goes back', (t) async {
+    await pump(t, const SpaceMapState());
+    await t.tap(find.byKey(SpaceMapKeys.start));
+    await pumpApp(t, const SizedBox());
+    await pump(
+      t,
+      const SpaceMapState(
+        status: SpaceMapStatus.ready,
+        trail: ['/h', '/h/x'],
+        entries: entries,
+      ),
+    );
+    expect(find.text(SpaceMapStrings.partial), findsOneWidget);
+    await t.tap(find.byKey(SpaceMapKeys.open('/h/Library')));
+    await t.tap(find.byKey(SpaceMapKeys.back));
+    verifyInOrder([
+      () => bloc.add(const SpaceMapOpened()),
+      () => bloc.add(const SpaceMapOpened('/h/Library')),
+      () => bloc.add(const SpaceMapClosed()),
+    ]);
+  });
+}
