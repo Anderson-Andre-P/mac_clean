@@ -86,6 +86,14 @@ class SettingsPage extends StatelessWidget {
           ),
           SizedBox(height: AppSpacing.md),
           _LimitChoice(
+            label: SettingsStrings.downloadLabel,
+            options: LimitsStore.downloadOptions,
+            selected: limits.oldDownloadDays,
+            text: SettingsStrings.days,
+            onSelected: (v) => bloc.add(OldDownloadChanged(v)),
+          ),
+          SizedBox(height: AppSpacing.md),
+          _LimitChoice(
             label: SettingsStrings.idleLabel,
             options: LimitsStore.idleOptions,
             selected: limits.idleDays,

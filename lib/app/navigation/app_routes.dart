@@ -6,6 +6,7 @@ abstract final class AppRoutes {
   static const largeFiles = '/arquivos/grandes';
   static const duplicates = '/arquivos/duplicados';
   static const installers = '/arquivos/instaladores';
+  static const oldDownloads = '/arquivos/downloads';
   static const spaceMap = '/mapa';
   static const devCaches = '/dev/caches';
   static const devProjects = '/dev/projetos';

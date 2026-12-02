@@ -6,7 +6,12 @@ abstract final class HomeStrings {
   static const files = 'Arquivos';
   static const spaceMap = 'Mapa';
   static const dev = 'Dev';
-  static const fileTabs = ['Grandes', 'Duplicados', 'Instaladores'];
+  static const fileTabs = [
+    'Grandes',
+    'Duplicados',
+    'Instaladores',
+    'Downloads',
+  ];
   static const devTabs = ['Caches', 'Projetos', 'APKs', 'Emuladores'];
   static const settings = 'Configurações';
 }

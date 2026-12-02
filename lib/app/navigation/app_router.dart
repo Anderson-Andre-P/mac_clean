@@ -62,6 +62,7 @@ abstract final class AppRouter {
               _inventory(AppRoutes.largeFiles, InventoryKind.largeFiles),
               _inventory(AppRoutes.duplicates, InventoryKind.duplicates),
               _inventory(AppRoutes.installers, InventoryKind.installers),
+              _inventory(AppRoutes.oldDownloads, InventoryKind.oldDownloads),
             ]),
           ),
           _branch(

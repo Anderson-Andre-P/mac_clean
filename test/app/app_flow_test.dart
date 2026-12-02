@@ -127,6 +127,7 @@ void main() {
       HomeStrings.fileTabs[0]: InventoryKind.largeFiles,
       HomeStrings.fileTabs[1]: InventoryKind.duplicates,
       HomeStrings.fileTabs[2]: InventoryKind.installers,
+      HomeStrings.fileTabs[3]: InventoryKind.oldDownloads,
       HomeStrings.devTabs[1]: InventoryKind.projects,
       HomeStrings.devTabs[2]: InventoryKind.packages,
       HomeStrings.devTabs[3]: InventoryKind.emulators,
