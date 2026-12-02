@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/widgets/app_adaptive_row.dart';
+import '../../../../core/widgets/app_page.dart';
 import '../../../../core/utils/byte_size.dart';
 import '../../../../core/utils/risk_level.dart';
 import '../../../../core/widgets/app_badge.dart';
@@ -43,12 +45,11 @@ class AppUninstallView extends StatelessWidget {
     final files = state.detailsOf(app)?.files ?? const <AppFile>[];
     final selected = state.selectedFiles;
     final size = formatBytes(selected.fold(0, (s, f) => s + f.sizeBytes));
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.x2l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppButton(
+    return AppPage(
+      header: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: AppButton(
             key: AppsKeys.back,
             label: AppsStrings.back,
             icon: Icons.arrow_back,
@@ -60,52 +61,43 @@ class AppUninstallView extends StatelessWidget {
                 : () =>
                       context.read<AppsBloc>().add(const AppsUninstallClosed()),
           ),
-          SizedBox(height: AppSpacing.lg),
-          Text(
-            AppsStrings.uninstallTitle(app.name),
-            style: AppTypography.display.copyWith(color: c.textPrimary),
-          ),
-          Text(
-            app.bundleId,
-            style: AppTypography.mono.copyWith(color: c.textSecondary),
-          ),
-          SizedBox(height: AppSpacing.lg),
-          const AppInlineAlert(
-            message: AppsStrings.hint,
-            tone: AppTone.info,
-            icon: Icons.info_outline,
-          ),
-          SizedBox(height: AppSpacing.lg),
-          Expanded(
-            child: ListView.builder(
-              itemCount: files.length,
-              itemBuilder: (context, i) => _FileRow(
-                file: files[i],
-                selected: state.selected.contains(files[i].path),
-              ),
-            ),
-          ),
-          SizedBox(height: AppSpacing.lg),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  AppsStrings.selection(selected.length, size),
-                  style: AppTypography.section.copyWith(color: c.textPrimary),
-                ),
-              ),
-              AppButton(
-                key: AppsKeys.move,
-                label: AppsStrings.move,
-                variant: AppButtonVariant.destructive,
-                size: AppButtonSize.md,
-                expanded: false,
-                loading: state.removing,
-                onPressed: selected.isEmpty
-                    ? null
-                    : () => _confirm(context, size),
-              ),
-            ],
+        ),
+        SizedBox(height: AppSpacing.lg),
+        Text(
+          AppsStrings.uninstallTitle(app.name),
+          style: AppTypography.display.copyWith(color: c.textPrimary),
+        ),
+        Text(
+          app.bundleId,
+          style: AppTypography.mono.copyWith(color: c.textSecondary),
+        ),
+        SizedBox(height: AppSpacing.lg),
+        const AppInlineAlert(
+          message: AppsStrings.hint,
+          tone: AppTone.info,
+          icon: Icons.info_outline,
+        ),
+        SizedBox(height: AppSpacing.lg),
+      ],
+      itemCount: files.length,
+      itemBuilder: (context, i) => _FileRow(
+        file: files[i],
+        selected: state.selected.contains(files[i].path),
+      ),
+      footer: AppAdaptiveRow(
+        body: Text(
+          AppsStrings.selection(selected.length, size),
+          style: AppTypography.section.copyWith(color: c.textPrimary),
+        ),
+        trailing: [
+          AppButton(
+            key: AppsKeys.move,
+            label: AppsStrings.move,
+            variant: AppButtonVariant.destructive,
+            size: AppButtonSize.md,
+            expanded: false,
+            loading: state.removing,
+            onPressed: selected.isEmpty ? null : () => _confirm(context, size),
           ),
         ],
       ),
@@ -122,51 +114,47 @@ class _FileRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
+    return AppAdaptiveRow(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
+      leading: AppCheckbox(
+        key: AppsKeys.file(file),
+        value: selected,
+        onChanged: file.isSelectable
+            ? (_) => context.read<AppsBloc>().add(AppsFileToggled(file))
+            : null,
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppCheckbox(
-            key: AppsKeys.file(file),
-            value: selected,
-            onChanged: file.isSelectable
-                ? (_) => context.read<AppsBloc>().add(AppsFileToggled(file))
-                : null,
-          ),
-          SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppsStrings.kind(file.kind),
-                  style: AppTypography.label.copyWith(color: c.textPrimary),
-                ),
-                Text(
-                  file.path,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(color: c.textSecondary),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: AppSpacing.md),
-          AppBadge(
-            label: AppsStrings.risk(file.risk),
-            tone: switch (file.risk) {
-              RiskLevel.green => AppTone.success,
-              RiskLevel.amber => AppTone.alert,
-              RiskLevel.red => AppTone.danger,
-            },
-          ),
-          SizedBox(width: AppSpacing.lg),
           Text(
-            formatBytes(file.sizeBytes),
+            AppsStrings.kind(file.kind),
             style: AppTypography.label.copyWith(color: c.textPrimary),
+          ),
+          Text(
+            file.path,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.caption.copyWith(color: c.textSecondary),
           ),
         ],
       ),
+      trailing: [
+        AppBadge(
+          label: AppsStrings.risk(file.risk),
+          tone: switch (file.risk) {
+            RiskLevel.green => AppTone.success,
+            RiskLevel.amber => AppTone.alert,
+            RiskLevel.red => AppTone.danger,
+          },
+        ),
+        Text(
+          formatBytes(file.sizeBytes),
+          style: AppTypography.label.copyWith(color: c.textPrimary),
+        ),
+      ],
     );
   }
 }

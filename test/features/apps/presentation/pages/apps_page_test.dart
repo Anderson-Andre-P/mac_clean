@@ -9,6 +9,7 @@ import 'package:mac_clean/features/apps/domain/entities/installed_app.dart';
 import 'package:mac_clean/features/apps/presentation/apps_keys.dart';
 import 'package:mac_clean/features/apps/presentation/apps_strings.dart';
 import 'package:mac_clean/features/apps/presentation/pages/apps_page.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -71,8 +72,12 @@ void main() {
     AppsState state, {
     bool dark = false,
     List<AppsState> next = const [],
+    Size size = const Size(1180, 760),
+    double textScale = 1,
   }) async {
-    useDesktopScreen(tester);
+    useDesktopScreen(tester, size);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
     whenListen(bloc, Stream.fromIterable(next), initialState: state);
     await pumpApp(
       tester,
@@ -81,6 +86,25 @@ void main() {
     );
     await tester.pump();
   }
+
+  group('every view, with larger text,', () {
+    for (final size in windowSizes) {
+      testBothThemes('fits ${size.width.toInt()}x${size.height.toInt()}', (
+        t,
+        dark,
+      ) async {
+        for (final state in [
+          ready,
+          opened,
+          const AppsState(status: AppsStatus.ready),
+        ]) {
+          await pump(t, state, dark: dark, size: size, textScale: 1.5);
+          expect(t.takeException(), isNull);
+          await t.pumpWidget(const SizedBox());
+        }
+      });
+    }
+  });
 
   testBothThemes('lists apps with their size', (t, dark) async {
     await pump(t, ready, dark: dark);
