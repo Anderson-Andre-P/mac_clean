@@ -3,6 +3,7 @@ import 'package:mac_clean/app/app.dart';
 import 'package:mac_clean/app/navigation/app_router.dart';
 import 'package:mac_clean/core/constants/keys/storage_keys.dart';
 import 'package:mac_clean/core/di/injection_container.dart';
+import 'package:mac_clean/core/system/disk_usage_probe.dart';
 import 'package:mac_clean/core/theme/app_tokens.dart';
 import 'package:mac_clean/core/widgets/app_switch.dart';
 import 'package:mac_clean/features/apps/presentation/apps_strings.dart';
@@ -23,6 +24,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/desktop_screen.dart';
+
+class _FakeProbe extends DiskUsageProbe {
+  @override
+  Future<int> bytesOf(Iterable<String> paths) async => 1000000000;
+}
 
 Future<void> _start(WidgetTester tester, {bool firstRun = false}) async {
   SharedPreferences.setMockInitialValues({
@@ -45,6 +51,8 @@ Future<void> _start(WidgetTester tester, {bool firstRun = false}) async {
   );
   await sl.reset();
   await setupDependencies();
+  await sl.unregister<DiskUsageProbe>();
+  sl.registerSingleton<DiskUsageProbe>(_FakeProbe());
   useDesktopScreen(tester);
   await tester.pumpWidget(App(router: AppRouter.create()));
   await tester.pumpAndSettle();

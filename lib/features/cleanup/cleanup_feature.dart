@@ -2,10 +2,15 @@ import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../core/constants/assets/app_rules.dart';
+import '../../core/utils/path_guard.dart';
 import 'application/cleanup_bloc.dart';
+import 'application/disk_usage_bloc.dart';
 import 'data/models/clean_rule_model.dart';
 import 'data/repositories/cleanup_repository_impl.dart';
+import 'data/repositories/disk_usage_repository_impl.dart';
 import 'domain/repositories/cleanup_repository.dart';
+import 'domain/repositories/disk_usage_repository.dart';
+import 'domain/usecases/measure_disk_part.dart';
 import 'domain/usecases/clean_items.dart';
 import 'domain/usecases/get_disk_space.dart';
 import 'domain/usecases/open_trash.dart';
@@ -24,6 +29,14 @@ void registerCleanupFeature(GetIt sl) {
         system: sl(),
         trash: sl(),
       ),
+    )
+    ..registerLazySingleton<DiskUsageRepository>(
+      () => DiskUsageRepositoryImpl(sl(), home: sl<PathGuard>().home),
+    )
+    ..registerLazySingleton(() => MeasureDiskPart(sl()))
+    ..registerLazySingleton(
+      // Measures once, when the first screen needs it.
+      () => DiskUsageBloc(sl())..add(const DiskUsageRequested()),
     )
     ..registerLazySingleton(() => ScanDisk(sl()))
     ..registerLazySingleton(() => CleanItems(sl()))

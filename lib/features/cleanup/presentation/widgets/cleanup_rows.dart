@@ -141,18 +141,25 @@ class _Row extends StatelessWidget {
         ],
       ),
       trailing: [
-        if (risk != null)
-          AppBadge(
-            label: CleanupStrings.risk(risk),
-            tone: switch (risk) {
-              RiskLevel.green => AppTone.success,
-              RiskLevel.amber => AppTone.alert,
-              RiskLevel.red => AppTone.danger,
-            },
+        AppRowColumn(
+          width: AppSizes.columnBadge,
+          child: risk == null
+              ? null
+              : AppBadge(
+                  label: CleanupStrings.risk(risk),
+                  tone: switch (risk) {
+                    RiskLevel.green => AppTone.success,
+                    RiskLevel.amber => AppTone.alert,
+                    RiskLevel.red => AppTone.danger,
+                  },
+                ),
+        ),
+        AppRowColumn(
+          width: AppSizes.columnSize,
+          child: Text(
+            formatBytes(size),
+            style: AppTypography.label.copyWith(color: c.textPrimary),
           ),
-        Text(
-          formatBytes(size),
-          style: AppTypography.label.copyWith(color: c.textPrimary),
         ),
         AppButton(
           key: cleanKey,
@@ -162,7 +169,7 @@ class _Row extends StatelessWidget {
           expanded: false,
           onPressed: onClean,
         ),
-        ?trailing,
+        AppRowColumn(width: AppSizes.minTouchTarget, child: trailing),
       ],
     );
   }

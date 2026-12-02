@@ -1,6 +1,7 @@
 import '../application/cleanup_state.dart';
 import '../domain/entities/clean_category.dart';
 import '../domain/entities/clean_report.dart';
+import '../domain/entities/disk_part.dart';
 import '../../../core/utils/risk_level.dart';
 
 /// User-facing copy of the cleanup feature (pt-BR).
@@ -16,7 +17,18 @@ abstract final class CleanupStrings {
   static const diskTitle = 'Disco do Mac';
   static String diskUsage(String used, String total) =>
       '$used usados de $total';
-  static String diskFree(String free) => '$free livres';
+  static const diskFreeLabel = 'Livre';
+  static const diskRest = 'macOS e outros';
+  static const diskMeasuringRest = 'Ainda medindo';
+  static const measuring = 'Medindo…';
+  static const notMeasured = 'Não medido';
+  static String diskPart(DiskPart part) => switch (part) {
+    DiskPart.apps => 'Apps',
+    DiskPart.documents => 'Documentos',
+    DiskPart.media => 'Fotos, vídeos e músicas',
+    DiskPart.appData => 'Dados de apps',
+    DiskPart.development => 'Desenvolvimento',
+  };
   static const readyTitle = 'Pronto para procurar espaço';
   static String readyMessage(CleanupScope scope) => switch (scope) {
     CleanupScope.mac =>
@@ -29,7 +41,11 @@ abstract final class CleanupStrings {
   static const scan = 'Escanear agora';
 
   // Scanning
-  static const scanningTitle = 'Procurando espaço recuperável…';
+  static const scanningTitle = 'Varredura em andamento';
+  static const scanningMessage =
+      'Procurando espaço recuperável. Nada é removido nesta etapa.';
+  static const cleaningMessage =
+      'Cada item é conferido de novo antes de ser movido.';
   static String foundSoFar(String size) => '$size encontrados até agora';
   static const cancel = 'Cancelar';
 

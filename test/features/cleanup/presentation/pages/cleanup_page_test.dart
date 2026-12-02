@@ -1,11 +1,15 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:mac_clean/core/error/failure.dart';
 import 'package:mac_clean/features/cleanup/application/cleanup_bloc.dart';
+import 'package:mac_clean/features/cleanup/application/disk_usage_bloc.dart';
 import 'package:mac_clean/features/cleanup/domain/entities/clean_category.dart';
 import 'package:mac_clean/features/cleanup/domain/entities/clean_item.dart';
 import 'package:mac_clean/features/cleanup/domain/entities/clean_report.dart';
 import 'package:mac_clean/features/cleanup/domain/entities/clean_rule.dart';
+import 'package:mac_clean/features/cleanup/domain/entities/disk_part.dart';
 import 'package:mac_clean/features/cleanup/domain/entities/disk_space.dart';
+import 'package:mac_clean/core/widgets/app_segmented_bar.dart';
+import 'package:mac_clean/core/widgets/dialogs/app_progress_dialog.dart';
 import 'package:mac_clean/core/utils/risk_level.dart';
 import 'package:mac_clean/features/cleanup/presentation/cleanup_keys.dart';
 import 'package:mac_clean/features/cleanup/presentation/cleanup_strings.dart';
@@ -20,6 +24,9 @@ import '../../../../helpers/pump_app.dart';
 
 class MockCleanupBloc extends MockBloc<CleanupEvent, CleanupState>
     implements CleanupBloc {}
+
+class MockDiskUsageBloc extends MockBloc<DiskUsageEvent, DiskUsageState>
+    implements DiskUsageBloc {}
 
 CleanItem _item(String name, CleanCategory category) => CleanItem(
   path: '/Users/ana/Library/Caches/$name',
@@ -43,9 +50,21 @@ void main() {
     unreadable: const ['/Users/ana/Library/Caches/x'],
   );
   late MockCleanupBloc bloc;
+  late MockDiskUsageBloc usage;
 
   setUpAll(() => registerFallbackValue(const CleanupStarted()));
-  setUp(() => bloc = MockCleanupBloc());
+  setUp(() {
+    bloc = MockCleanupBloc();
+    usage = MockDiskUsageBloc();
+    whenListen(
+      usage,
+      const Stream<DiskUsageState>.empty(),
+      initialState: const DiskUsageState(
+        measuring: true,
+        parts: {DiskPart.apps: 50000000000, DiskPart.documents: 100000000000},
+      ),
+    );
+  });
 
   Future<void> pump(
     WidgetTester tester,
@@ -60,7 +79,13 @@ void main() {
     whenListen(bloc, const Stream<CleanupState>.empty(), initialState: state);
     await pumpApp(
       tester,
-      BlocProvider<CleanupBloc>.value(value: bloc, child: const CleanupPage()),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<CleanupBloc>.value(value: bloc),
+          BlocProvider<DiskUsageBloc>.value(value: usage),
+        ],
+        child: const CleanupPage(),
+      ),
       dark: dark,
     );
     await tester.pump();
@@ -118,12 +143,33 @@ void main() {
     verify(() => bloc.add(const CleanupScanRequested())).called(1);
   });
 
+  testBothThemes('splits the disk by part', (t, dark) async {
+    await pump(
+      t,
+      const CleanupState(
+        disk: DiskSpace(totalBytes: 500000000000, freeBytes: 100000000000),
+      ),
+      dark: dark,
+    );
+    double width(String label) =>
+        t.getSize(find.byKey(AppSegmentedBar.segmentKey(label))).width;
+    final apps = width(CleanupStrings.diskPart(DiskPart.apps));
+    expect(
+      width(CleanupStrings.diskPart(DiskPart.documents)),
+      closeTo(apps * 2, 1),
+    );
+    expect(width(CleanupStrings.diskMeasuringRest), closeTo(apps * 5, 1));
+    expect(find.text(CleanupStrings.measuring), findsNWidgets(3));
+    expect(find.text('100 GB'), findsNWidgets(2));
+  });
+
   testBothThemes('scanning can be cancelled', (t, dark) async {
     await pump(
       t,
       CleanupState(status: CleanupStatus.scanning, items: [app]),
       dark: dark,
     );
+    expect(find.byKey(AppProgressDialog.dialogKey), findsOneWidget);
     expect(find.text(CleanupStrings.foundSoFar('2 GB')), findsOneWidget);
     await t.tap(find.byKey(CleanupKeys.cancel));
     verify(() => bloc.add(const CleanupScanCancelled())).called(1);

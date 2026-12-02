@@ -7,6 +7,7 @@ import '../../core/storage/prefs/preferences_storage.dart';
 import '../../features/apps/application/apps_bloc.dart';
 import '../../features/apps/presentation/pages/apps_page.dart';
 import '../../features/cleanup/application/cleanup_bloc.dart';
+import '../../features/cleanup/application/disk_usage_bloc.dart';
 import '../../features/cleanup/presentation/pages/cleanup_page.dart';
 import '../../features/home/presentation/home_strings.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
@@ -107,9 +108,14 @@ abstract final class AppRouter {
 
   static GoRoute _cleanup(String path, CleanupScope scope) => GoRoute(
     path: path,
-    builder: (context, state) => BlocProvider(
-      create: (_) =>
-          sl<CleanupBloc>(param1: scope)..add(const CleanupStarted()),
+    builder: (context, state) => MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: sl<DiskUsageBloc>()),
+        BlocProvider(
+          create: (_) =>
+              sl<CleanupBloc>(param1: scope)..add(const CleanupStarted()),
+        ),
+      ],
       child: const CleanupPage(),
     ),
   );
