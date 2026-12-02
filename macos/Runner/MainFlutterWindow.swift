@@ -38,6 +38,24 @@ enum SystemChannel {
           return
         }
         result(ids.contains { !NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty })
+      case "diskSpace":
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        let keys: Set<URLResourceKey> = [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]
+        guard let values = try? home.resourceValues(forKeys: keys),
+          let total = values.volumeTotalCapacity,
+          let free = values.volumeAvailableCapacityForImportantUsage
+        else {
+          result(FlutterError(code: "failed", message: nil, details: nil))
+          return
+        }
+        result(["total": total, "free": Int(free)])
+      case "openTrash":
+        let trash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
+        if NSWorkspace.shared.open(trash) {
+          result(nil)
+        } else {
+          result(FlutterError(code: "failed", message: nil, details: nil))
+        }
       default:
         result(FlutterMethodNotImplemented)
       }
