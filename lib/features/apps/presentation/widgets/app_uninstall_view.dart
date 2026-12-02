@@ -142,17 +142,23 @@ class _FileRow extends StatelessWidget {
         ],
       ),
       trailing: [
-        AppBadge(
-          label: AppsStrings.risk(file.risk),
-          tone: switch (file.risk) {
-            RiskLevel.green => AppTone.success,
-            RiskLevel.amber => AppTone.alert,
-            RiskLevel.red => AppTone.danger,
-          },
+        AppRowColumn(
+          width: AppSizes.columnBadge,
+          child: AppBadge(
+            label: AppsStrings.risk(file.risk),
+            tone: switch (file.risk) {
+              RiskLevel.green => AppTone.success,
+              RiskLevel.amber => AppTone.alert,
+              RiskLevel.red => AppTone.danger,
+            },
+          ),
         ),
-        Text(
-          formatBytes(file.sizeBytes),
-          style: AppTypography.label.copyWith(color: c.textPrimary),
+        AppRowColumn(
+          width: AppSizes.columnSize,
+          child: Text(
+            formatBytes(file.sizeBytes),
+            style: AppTypography.label.copyWith(color: c.textPrimary),
+          ),
         ),
       ],
     );

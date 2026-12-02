@@ -93,13 +93,15 @@ class _AppRow extends StatelessWidget {
         ],
       ),
       trailing: [
-        Text(
-          details == null
-              ? AppsStrings.measuring
-              : formatBytes(details.totalBytes),
-          style: AppTypography.label.copyWith(color: c.textPrimary),
+        AppRowColumn(
+          width: AppSizes.columnSize,
+          child: Text(
+            details == null
+                ? AppsStrings.measuring
+                : formatBytes(details.totalBytes),
+            style: AppTypography.label.copyWith(color: c.textPrimary),
+          ),
         ),
-        SizedBox(width: AppSpacing.lg),
         AppButton(
           key: AppsKeys.clearCache(app),
           label: AppsStrings.clearCache,
