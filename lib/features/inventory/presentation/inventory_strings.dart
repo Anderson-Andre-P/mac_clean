@@ -1,0 +1,85 @@
+import '../../../core/utils/risk_level.dart';
+import '../../../core/utils/skip_reason.dart';
+import '../domain/entities/inventory_item.dart';
+import '../domain/entities/inventory_kind.dart';
+
+/// User-facing copy of the inventory feature (pt-BR).
+abstract final class InventoryStrings {
+  static String title(InventoryKind kind) => switch (kind) {
+    InventoryKind.projects => 'Projetos e builds',
+    InventoryKind.packages => 'APKs e AABs',
+    InventoryKind.emulators => 'Emuladores Android',
+    InventoryKind.largeFiles => 'Arquivos grandes',
+    InventoryKind.duplicates => 'Duplicados',
+    InventoryKind.installers => 'Instaladores',
+  };
+  static String hint(InventoryKind kind) => switch (kind) {
+    InventoryKind.projects =>
+      'Pastas geradas (build, node_modules, Pods) dos seus projetos. '
+          'Código-fonte, .git e chaves nunca entram.',
+    InventoryKind.packages =>
+      'Pacotes em Downloads, Mesa, Documentos e nas pastas de projetos. Confira '
+          'se não é um release que você ainda usa.',
+    InventoryKind.emulators =>
+      'Apague o emulador inteiro ou só o cache dele. Feche o emulador antes.',
+    InventoryKind.largeFiles =>
+      'Arquivos pessoais com 500 MB ou mais. A Biblioteca e repositórios '
+          'ficam de fora.',
+    InventoryKind.duplicates =>
+      'Arquivos idênticos com 10 MB ou mais. A última cópia nunca é removida.',
+    InventoryKind.installers =>
+      'Arquivos .dmg, .pkg, .iso e .xip em Downloads, Mesa e Documentos.',
+  };
+  static const oneByOne = 'Cada item é removido individualmente.';
+  static const search = 'Procurar';
+  static const searchAgain = 'Procurar de novo';
+  static const searching = 'Procurando… isso pode levar alguns minutos.';
+  static const cancel = 'Cancelar';
+  static const emptyTitle = 'Nada encontrado';
+  static const emptyMessage = 'Não há nada para remover aqui.';
+  static const noFolders = 'Escolha ao menos uma pasta para procurar projetos.';
+  static const projectFolders = 'Pastas de projetos';
+  static const failureTitle = 'Não deu certo';
+  static const move = 'Mover para a Lixeira';
+
+  static String summary(int n, String size) =>
+      '${n == 1 ? '1 item' : '$n itens'} · $size';
+  static String type(InventoryType type) => switch (type) {
+    InventoryType.build => 'Build',
+    InventoryType.dependencies => 'Dependências',
+    InventoryType.package => 'Pacote Android',
+    InventoryType.emulator => 'Emulador com dados',
+    InventoryType.emulatorCache => 'Só o cache',
+    InventoryType.file => 'Arquivo',
+    InventoryType.duplicate => 'Cópia',
+    InventoryType.installer => 'Instalador',
+  };
+  static String risk(RiskLevel risk) => switch (risk) {
+    RiskLevel.green => 'Seguro',
+    RiskLevel.amber => 'Revise',
+    RiskLevel.red => 'Bloqueado',
+  };
+  static String modified(DateTime d) =>
+      'alterado em ${'${d.day}'.padLeft(2, '0')}/'
+      '${'${d.month}'.padLeft(2, '0')}/${d.year}';
+  static String confirmTitle(String name) => 'Mover "$name"?';
+  static String confirmMessage(InventoryItem item, String size) {
+    final note = switch (item.type) {
+      InventoryType.emulator =>
+        'Os apps e dados dentro do emulador vão junto. ',
+      InventoryType.dependencies => 'Serão baixadas de novo quando precisar. ',
+      InventoryType.build => 'Será gerado de novo no próximo build. ',
+      _ => '',
+    };
+    return '$size. ${note}Você pode restaurar pela Lixeira enquanto ela não for '
+        'esvaziada.';
+  }
+
+  static String moved(String size) => '$size movidos para a Lixeira';
+  static const notMoved = 'Nada foi movido';
+  static String reason(SkipReason reason) => switch (reason) {
+    SkipReason.blocked => 'Bloqueado pela proteção.',
+    SkipReason.appOpen => 'O emulador está aberto. Feche e tente de novo.',
+    SkipReason.failed => 'O macOS não permitiu.',
+  };
+}

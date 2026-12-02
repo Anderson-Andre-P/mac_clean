@@ -1,0 +1,148 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mac_clean/core/folders/folder_list.dart';
+import 'package:mac_clean/core/folders/folders_bloc.dart';
+import 'package:mac_clean/core/utils/risk_level.dart';
+import 'package:mac_clean/core/utils/skip_reason.dart';
+import 'package:mac_clean/core/widgets/app_button.dart';
+import 'package:mac_clean/features/inventory/application/inventory_bloc.dart';
+import 'package:mac_clean/features/inventory/domain/entities/inventory_item.dart';
+import 'package:mac_clean/features/inventory/domain/entities/inventory_kind.dart';
+import 'package:mac_clean/features/inventory/presentation/inventory_keys.dart';
+import 'package:mac_clean/features/inventory/presentation/inventory_strings.dart';
+import 'package:mac_clean/features/inventory/presentation/pages/inventory_page.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/desktop_screen.dart';
+import '../../../../helpers/pump_app.dart';
+
+class MockInventoryBloc extends MockBloc<InventoryEvent, InventoryState>
+    implements InventoryBloc {}
+
+class MockFoldersBloc extends MockBloc<FoldersEvent, FoldersState>
+    implements FoldersBloc {}
+
+InventoryItem _item(String path, RiskLevel risk) => InventoryItem(
+  paths: [path],
+  type: InventoryType.build,
+  group: 'app',
+  sizeBytes: 1200000000,
+  risk: risk,
+  modified: DateTime(2026, 3, 4),
+);
+
+void main() {
+  final green = _item('/Users/ana/Projects/app/build', RiskLevel.green);
+  final red = _item('/Users/ana/Projects/other/build', RiskLevel.red);
+  late MockInventoryBloc bloc;
+  late MockFoldersBloc folders;
+
+  setUpAll(() => registerFallbackValue(const InventorySearchRequested()));
+  setUp(() {
+    bloc = MockInventoryBloc();
+    folders = MockFoldersBloc();
+  });
+
+  Future<void> pump(
+    WidgetTester t,
+    InventoryState state, {
+    List<InventoryState> next = const [],
+    List<String> projects = const ['/Users/ana/Projects'],
+    Size size = const Size(1180, 760),
+    double textScale = 1,
+    bool dark = false,
+  }) async {
+    useDesktopScreen(t, size);
+    t.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(t.platformDispatcher.clearAllTestValues);
+    whenListen(bloc, Stream.fromIterable(next), initialState: state);
+    whenListen(
+      folders,
+      const Stream<FoldersState>.empty(),
+      initialState: FoldersState(projects: projects),
+    );
+    await pumpApp(
+      t,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<InventoryBloc>.value(value: bloc),
+          BlocProvider<FoldersBloc>.value(value: folders),
+        ],
+        child: const InventoryPage(),
+      ),
+      dark: dark,
+    );
+    await t.pump();
+  }
+
+  InventoryState state(InventoryStatus status) => InventoryState(
+    kind: InventoryKind.projects,
+    status: status,
+    items: status == InventoryStatus.ready ? [green, red] : const [],
+  );
+
+  for (final size in windowSizes) {
+    testBothThemes('fits $size with larger text', (t, dark) async {
+      for (final status in InventoryStatus.values) {
+        await pump(t, state(status), size: size, textScale: 1.5, dark: dark);
+        expect(t.takeException(), isNull, reason: '$status');
+      }
+    });
+  }
+
+  testWidgets('asks before moving one item', (t) async {
+    await pump(t, state(InventoryStatus.ready));
+    await t.tap(find.byKey(InventoryKeys.remove(green)));
+    await t.pumpAndSettle();
+    verifyNever(() => bloc.add(any()));
+    await t.tap(find.text(InventoryStrings.move).last);
+    await t.pumpAndSettle();
+    verify(() => bloc.add(InventoryItemConfirmed(green))).called(1);
+  });
+
+  testWidgets('red cannot be moved', (t) async {
+    await pump(t, state(InventoryStatus.ready));
+    final button = t.widget<AppButton>(find.byKey(InventoryKeys.remove(red)));
+    expect(button.onPressed, isNull);
+  });
+
+  testWidgets('needs a folder before searching projects', (t) async {
+    await pump(t, state(InventoryStatus.idle), projects: const []);
+    final search = t.widget<AppButton>(find.byKey(InventoryKeys.search));
+    expect(search.onPressed, isNull);
+    await t.tap(find.byKey(FolderListEditor.addKey(FolderList.projects)));
+    verify(() => folders.add(const FolderAddRequested(FolderList.projects)))
+        .called(1);
+  });
+
+  testWidgets('searches and cancels', (t) async {
+    await pump(t, state(InventoryStatus.idle));
+    await t.tap(find.byKey(InventoryKeys.search));
+    verify(() => bloc.add(const InventorySearchRequested())).called(1);
+    await pumpApp(t, const SizedBox());
+    await pump(t, state(InventoryStatus.searching));
+    await t.tap(find.byKey(InventoryKeys.cancel));
+    verify(() => bloc.add(const InventorySearchCancelled())).called(1);
+  });
+
+  testWidgets('says why an item stayed', (t) async {
+    final ready = state(InventoryStatus.ready);
+    await pump(
+      t,
+      ready,
+      next: [
+        ready.copyWith(
+          notice: InventoryNotice(1, green, skipped: SkipReason.appOpen),
+        ),
+      ],
+    );
+    await t.pump();
+    expect(
+      find.text(InventoryStrings.reason(SkipReason.appOpen)),
+      findsOneWidget,
+    );
+    await t.pumpAndSettle(const Duration(seconds: 10));
+  });
+}
