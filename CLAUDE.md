@@ -74,7 +74,10 @@ because they must hold even when a skill is not loaded.
 7. **Never invent a dependency version.** Only what is in `pubspec.yaml`.
    Adding a dependency requires asking the human first.
 8. **Everything in English** — code, comments, agent docs. User-facing copy is
-   pt-BR. Commit messages in Portuguese.
+   pt-BR and English, in `lib/core/l10n/arb/app_{pt,en}.arb` (a key goes to
+   both; `flutter gen-l10n` writes `generated/`). Widgets read it only through
+   `*_strings.dart`, which read `L10n.current`; texts are getters, so they are
+   not `const`. Commit messages in Portuguese.
 9. **Before claiming work done:** `bash scripts/analyze.sh` clean,
    `bash scripts/test.sh` green, `check-layers` and `audit-golden-rules`
    report nothing new.
@@ -123,8 +126,8 @@ python3 tool/validate_skills.py
 ```
 lib/
   main.dart            bootstrap: DI, theme, router, runApp
-  app/                 App (theme, pt-BR) + navigation/ (routes, window shell)
-  core/                constants/ di/ error/ logging/ storage/ system/ theme/
+  app/                 App (theme, language) + navigation/ (routes, window shell)
+  core/                constants/ di/ error/ l10n/ logging/ storage/ system/ theme/
                        usecase/ utils/ widgets/
   features/
     cleanup/           scan, review and move caches to the Trash
@@ -133,7 +136,7 @@ lib/
     space_map/         read-only folder sizes
     welcome/           first run
     home/              sidebar
-    settings/          theme mode, version
+    settings/          theme, language, limits, folders, version
 assets/                images/ vectors/ audios/ fonts/ rules/
 macos/Runner/          window and Swift bridge
 scripts/  tool/  .claude/  .githooks/
