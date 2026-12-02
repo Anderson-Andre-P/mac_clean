@@ -74,5 +74,33 @@ void main() {
         greaterThan(t.getBottomLeft(find.byKey(const ValueKey('b'))).dy),
       );
     });
+
+    testWidgets('columns line up across rows, even empty ones', (t) async {
+      Widget row(String key, Widget? badge) => AppAdaptiveRow(
+        body: SizedBox(key: ValueKey(key), height: 20),
+        trailing: [
+          AppRowColumn(width: 100, child: badge),
+          const AppRowColumn(width: 80, child: Text('1')),
+        ],
+      );
+      await pumpApp(
+        t,
+        SizedBox(
+          width: 800,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [row('a', null), row('b', const Text('badge'))],
+          ),
+        ),
+      );
+      expect(
+        t.getSize(find.byKey(const ValueKey('a'))).width,
+        t.getSize(find.byKey(const ValueKey('b'))).width,
+      );
+      expect(
+        t.getRect(find.text('1').first).right,
+        t.getRect(find.text('1').last).right,
+      );
+    });
   });
 }

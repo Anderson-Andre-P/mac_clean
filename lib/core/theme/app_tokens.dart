@@ -202,6 +202,19 @@ abstract final class AppSizes {
   /// Icon box at the start of an attention band.
   static double get bandIcon => 24.r;
   static double get progressBar => 8.r;
+
+  /// Bar split into parts, the gap between them and its legend marks.
+  static double get segmentedBar => 20.r;
+  static double get segmentGap => 2.r;
+  static double get legendMark => 12.r;
+
+  /// Columns at the end of a row.
+  static double get columnBadge => 112.r;
+  static double get columnSize => 96.r;
+  static double get columnAction => 84.r;
+
+  /// Widest a progress dialog gets.
+  static double get progressDialog => 420.r;
   static double get iconBox => 40.r;
   static double get heroIcon => 80.r;
   static double get chart => 160.h;

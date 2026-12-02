@@ -19,15 +19,22 @@ class AppPage extends StatelessWidget {
   final IndexedWidgetBuilder? itemBuilder;
   final Widget? footer;
 
+  static double _margin(double width) =>
+      width < AppBreakpoints.stacked ? AppSpacing.lg : AppSpacing.x2l;
+
+  /// Space on each side of the content of a page [width] wide.
+  static double sideOf(double width) {
+    final free = (width - AppSizes.pageMaxWidth) / 2;
+    final margin = _margin(width);
+    return free > margin ? free : margin;
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final c = context.colors;
-      final margin = constraints.maxWidth < AppBreakpoints.stacked
-          ? AppSpacing.lg
-          : AppSpacing.x2l;
-      final free = constraints.maxWidth - AppSizes.pageMaxWidth;
-      final side = free / 2 > margin ? free / 2 : margin;
+      final margin = _margin(constraints.maxWidth);
+      final side = sideOf(constraints.maxWidth);
       final footer = this.footer;
       return Column(
         children: [

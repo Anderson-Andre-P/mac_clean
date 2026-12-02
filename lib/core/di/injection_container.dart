@@ -15,6 +15,7 @@ import '../logging/app_logger.dart';
 import '../logging/debug_app_logger.dart';
 import '../storage/prefs/preferences_storage.dart';
 import '../system/disk_scanner.dart';
+import '../system/disk_usage_probe.dart';
 import '../system/git_probe.dart';
 import '../system/safe_trash.dart';
 import '../system/system_gateway.dart';
@@ -46,6 +47,7 @@ Future<void> setupDependencies() async {
     ..registerSingleton(const DiskScanner())
     ..registerSingleton<SystemGateway>(const MethodChannelSystemGateway())
     ..registerSingleton(const GitProbe())
+    ..registerSingleton(const DiskUsageProbe())
     ..registerLazySingleton(() => FoldersBloc(sl(), sl()))
     ..registerLazySingleton(() => DiskAccessBloc(sl()))
     ..registerLazySingleton(

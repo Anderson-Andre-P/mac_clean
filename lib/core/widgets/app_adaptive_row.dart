@@ -28,7 +28,22 @@ class AppAdaptiveRow extends StatelessWidget {
         spacing: AppSpacing.md,
         runSpacing: AppSpacing.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
-        children: trailing,
+        children: [
+          for (final item in trailing)
+            if (item is! AppRowColumn)
+              item
+            else if (!stacked)
+              SizedBox(
+                width: item.width * textScale,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  heightFactor: 1,
+                  child: item.child,
+                ),
+              )
+            else
+              ?item.child,
+        ],
       );
       final leading = this.leading;
       return Padding(
@@ -54,4 +69,17 @@ class AppAdaptiveRow extends StatelessWidget {
       );
     },
   );
+}
+
+/// A trailing item with a fixed width, so it lines up with the same item of
+/// the other rows. Without a [child] it still keeps its place.
+class AppRowColumn extends StatelessWidget {
+  const AppRowColumn({super.key, required this.width, this.child});
+
+  final double width;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(width: width, child: child ?? const SizedBox.shrink());
 }
