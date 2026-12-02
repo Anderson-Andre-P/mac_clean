@@ -34,6 +34,9 @@ class _FakeSystem implements SystemGateway {
   Future<DiskCapacity> diskSpace() async => (total: 100, free: 40);
 
   @override
+  Future<List<NativeApp>> installedApps() async => const [];
+
+  @override
   Future<void> openTrash() async {}
 }
 

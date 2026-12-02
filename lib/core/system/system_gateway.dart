@@ -5,6 +5,14 @@ import '../error/app_exception.dart';
 /// Capacity of the startup disk, in bytes.
 typedef DiskCapacity = ({int total, int free});
 
+/// An app bundle found on disk.
+typedef NativeApp = ({
+  String path,
+  String bundleId,
+  String name,
+  DateTime? lastUsed,
+});
+
 /// What only macOS can do.
 abstract interface class SystemGateway {
   /// Moves [path] to the Trash. Throws [StorageException] when refused.
@@ -14,6 +22,9 @@ abstract interface class SystemGateway {
   Future<bool> isAnyRunning(List<String> bundleIds);
 
   Future<DiskCapacity> diskSpace();
+
+  /// Apps in the applications folders.
+  Future<List<NativeApp>> installedApps();
 
   /// Shows the Trash in Finder; never empties it.
   Future<void> openTrash();
@@ -71,5 +82,37 @@ final class MethodChannelSystemGateway implements SystemGateway {
     } on MissingPluginException catch (error) {
       throw StorageException('Trash is unavailable', cause: error);
     }
+  }
+
+  @override
+  Future<List<NativeApp>> installedApps() async {
+    try {
+      final apps = await _channel.invokeListMethod<Object?>('installedApps');
+      return [for (final app in apps ?? const <Object?>[]) ?parseApp(app)];
+    } on PlatformException catch (error) {
+      throw StorageException('Could not list the apps', cause: error);
+    } on MissingPluginException catch (error) {
+      throw StorageException('The app list is unavailable', cause: error);
+    }
+  }
+
+  /// `null` for a malformed entry: one bad bundle does not hide the others.
+  static NativeApp? parseApp(Object? value) {
+    if (value case {
+      'path': final String path,
+      'bundleId': final String bundleId,
+      'name': final String name,
+    }) {
+      final lastUsed = value['lastUsedMs'];
+      return (
+        path: path,
+        bundleId: bundleId,
+        name: name,
+        lastUsed: lastUsed is int
+            ? DateTime.fromMillisecondsSinceEpoch(lastUsed)
+            : null,
+      );
+    }
+    return null;
   }
 }
