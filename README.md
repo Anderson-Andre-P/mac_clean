@@ -58,7 +58,7 @@ The screenshots use demo data.
 A Mac fills up quietly: app caches, builds of old projects, emulators,
 installers that were used once. Most cleaners hide what they remove, or charge
 for it. Mac Clean was made to do the opposite: it shows exactly what takes up
-space, explains why each item can go, and lets you decide.
+space and how safe each item is to remove, and lets you decide.
 
 It is free, open source and runs entirely on your Mac: no account, no
 administrator password, no telemetry and no network access.
