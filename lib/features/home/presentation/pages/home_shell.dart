@@ -95,13 +95,13 @@ class _Logo extends StatelessWidget {
     width: AppSizes.iconBox,
     height: AppSizes.iconBox,
     decoration: BoxDecoration(
-      color: context.colors.primary,
+      color: context.colors.primarySolid,
       borderRadius: AppRadius.brMd,
     ),
     child: Icon(
       Icons.delete,
       size: AppSizes.icon,
-      color: context.colors.onPrimary,
+      color: context.colors.onPrimarySolid,
     ),
   );
 }
