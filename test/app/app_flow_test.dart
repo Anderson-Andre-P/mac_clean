@@ -10,8 +10,13 @@ import 'package:mac_clean/features/cleanup/application/cleanup_state.dart';
 import 'package:mac_clean/features/cleanup/presentation/cleanup_strings.dart';
 import 'package:mac_clean/features/cleanup/presentation/pages/cleanup_page.dart';
 import 'package:mac_clean/features/home/presentation/home_strings.dart';
+import 'package:mac_clean/features/inventory/domain/entities/inventory_kind.dart';
+import 'package:mac_clean/features/inventory/presentation/inventory_strings.dart';
 import 'package:mac_clean/features/settings/presentation/pages/settings_page.dart';
 import 'package:mac_clean/features/settings/presentation/settings_strings.dart';
+import 'package:mac_clean/features/space_map/presentation/space_map_strings.dart';
+import 'package:mac_clean/features/welcome/presentation/pages/welcome_page.dart';
+import 'package:mac_clean/features/welcome/presentation/welcome_strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -19,8 +24,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/desktop_screen.dart';
 
-Future<void> _start(WidgetTester tester) async {
-  SharedPreferences.setMockInitialValues({});
+Future<void> _start(WidgetTester tester, {bool firstRun = false}) async {
+  SharedPreferences.setMockInitialValues({
+    if (!firstRun) StorageKeys.welcomed: 'done',
+  });
   PackageInfo.setMockInitialValues(
     appName: 'Mac Clean',
     packageName: 'com.macclean.app',
@@ -87,6 +94,57 @@ void main() {
       find.text(CleanupStrings.homeTitle(CleanupScope.dev)),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the first run welcomes once', (t) async {
+    await _start(t, firstRun: true);
+    expect(find.text(WelcomeStrings.title), findsOneWidget);
+    await t.tap(find.byKey(WelcomePage.startKey));
+    await t.pumpAndSettle();
+    expect(find.byType(CleanupPage), findsOneWidget);
+    expect(
+      (await SharedPreferences.getInstance()).getString(StorageKeys.welcomed),
+      'done',
+    );
+  });
+
+  testWidgets('every section and tab opens', (t) async {
+    await _start(t);
+    await _openSettings(t);
+    await t.tap(find.byType(AppSwitch));
+    await t.pumpAndSettle();
+    await t.tap(find.text(HomeStrings.files));
+    await t.pumpAndSettle();
+    final kinds = {
+      HomeStrings.fileTabs[0]: InventoryKind.largeFiles,
+      HomeStrings.fileTabs[1]: InventoryKind.duplicates,
+      HomeStrings.fileTabs[2]: InventoryKind.installers,
+      HomeStrings.devTabs[1]: InventoryKind.projects,
+      HomeStrings.devTabs[2]: InventoryKind.packages,
+      HomeStrings.devTabs[3]: InventoryKind.emulators,
+    };
+    for (final MapEntry(key: tab, value: kind) in kinds.entries) {
+      if (kind == InventoryKind.projects) {
+        await t.tap(find.text(HomeStrings.dev));
+        await t.pumpAndSettle();
+      }
+      await t.tap(find.text(tab).first);
+      await t.pumpAndSettle();
+      expect(find.text(InventoryStrings.hint(kind)), findsOneWidget);
+    }
+    await t.tap(find.text(HomeStrings.spaceMap));
+    await t.pumpAndSettle();
+    expect(find.text(SpaceMapStrings.title), findsOneWidget);
+  });
+
+  testWidgets('settings fits the smallest window', (t) async {
+    await _start(t);
+    await _openSettings(t);
+    t.view.physicalSize = minWindow;
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.platformDispatcher.clearAllTestValues);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('settings shows the version and switches the theme', (t) async {

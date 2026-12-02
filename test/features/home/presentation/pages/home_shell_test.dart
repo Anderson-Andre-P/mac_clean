@@ -66,11 +66,11 @@ void main() {
     await pump(t, const Size(1180, 760), false);
     expect(find.text(HomeStrings.dev), findsNothing);
     await t.tap(find.text(HomeStrings.settings));
-    expect(tapped, [3]);
+    expect(tapped, [5]);
 
     await pump(t, const Size(1180, 760), false, devMode: true);
     await t.pump();
     await t.tap(find.text(HomeStrings.dev));
-    expect(tapped, [2]);
+    expect(tapped, [4]);
   });
 }

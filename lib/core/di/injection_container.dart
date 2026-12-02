@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/apps/apps_feature.dart';
 import '../../features/cleanup/cleanup_feature.dart';
+import '../../features/inventory/inventory_feature.dart';
+import '../../features/space_map/space_map_feature.dart';
+import '../access/disk_access_bloc.dart';
 import '../dev_mode/dev_mode_bloc.dart';
 import '../folders/folders_bloc.dart';
 import '../folders/folders_store.dart';
@@ -44,10 +47,13 @@ Future<void> setupDependencies() async {
     ..registerSingleton<SystemGateway>(const MethodChannelSystemGateway())
     ..registerSingleton(const GitProbe())
     ..registerLazySingleton(() => FoldersBloc(sl(), sl()))
+    ..registerLazySingleton(() => DiskAccessBloc(sl()))
     ..registerLazySingleton(
       () => SafeTrash(guard: sl(), scanner: sl(), system: sl()),
     );
 
   registerCleanupFeature(sl);
   registerAppsFeature(sl);
+  registerInventoryFeature(sl);
+  registerSpaceMapFeature(sl);
 }
