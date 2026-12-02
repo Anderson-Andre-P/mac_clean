@@ -5,6 +5,9 @@ abstract final class SettingsStrings {
   static const themeSystem = 'Sistema';
   static const themeLight = 'Claro';
   static const themeDark = 'Escuro';
+  static const devMode = 'Modo Dev';
+  static const devModeHint =
+      'Mostra a aba Dev, para limpar caches de ferramentas de programação.';
   static const about = 'Sobre';
 
   static String version(String version, String build) =>

@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../../core/dev_mode/dev_mode_bloc.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/mode/theme_mode_bloc.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/app_chip.dart';
 import '../../../../core/widgets/app_page.dart';
+import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/section_overline.dart';
 import '../settings_strings.dart';
 
@@ -49,6 +51,20 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
             ],
+          ),
+          SizedBox(height: AppSpacing.x2l),
+          const SectionOverline(SettingsStrings.devMode),
+          SizedBox(height: AppSpacing.sm),
+          AppSwitch(
+            value: context.select<DevModeBloc, bool>((b) => b.state.enabled),
+            label: SettingsStrings.devMode,
+            onChanged: (enabled) => context.read<DevModeBloc>().add(
+              DevModeChanged(enabled: enabled),
+            ),
+          ),
+          Text(
+            SettingsStrings.devModeHint,
+            style: AppTypography.caption.copyWith(color: c.textSecondary),
           ),
           SizedBox(height: AppSpacing.x2l),
           const SectionOverline(SettingsStrings.about),
