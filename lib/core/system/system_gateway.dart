@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 
 import '../error/app_exception.dart';
@@ -20,6 +22,9 @@ abstract interface class SystemGateway {
 
   /// Whether any app in [bundleIds] is open.
   Future<bool> isAnyRunning(List<String> bundleIds);
+
+  /// Whether a process of this user matches any of [names].
+  Future<bool> isProcessRunning(List<String> names);
 
   Future<DiskCapacity> diskSpace();
 
@@ -56,6 +61,23 @@ final class MethodChannelSystemGateway implements SystemGateway {
     } on MissingPluginException catch (error) {
       throw StorageException('Open apps are unavailable', cause: error);
     }
+  }
+
+  @override
+  Future<bool> isProcessRunning(List<String> names) async {
+    for (final name in names) {
+      try {
+        final result = await Process.run('/usr/bin/pgrep', ['-f', name]);
+        // 0: found; 1: none; anything else is unknown, so not safe.
+        if (result.exitCode == 0) return true;
+        if (result.exitCode != 1) {
+          throw const StorageException('Could not list processes');
+        }
+      } on ProcessException catch (error) {
+        throw StorageException('Could not list processes', cause: error);
+      }
+    }
+    return false;
   }
 
   @override

@@ -19,14 +19,17 @@ class SafeTrash {
   final SystemGateway _system;
 
   /// Moves user data at [path]; `null` means it was moved. [owners] are the
-  /// bundle ids that must be closed.
-  Future<SkipReason?> move(String path, {List<String> owners = const []}) =>
-      _move(path, owners, () async {
-        if (!_guard.canRemove(path)) return false;
-        if (!await _scanner.isUnlinked(path, _guard.home)) return false;
-        final info = await _scanner.inspect(path);
-        return !info.hasProtected && !info.unreadable;
-      });
+  /// bundle ids that must be closed; [processes], names that must have ended.
+  Future<SkipReason?> move(
+    String path, {
+    List<String> owners = const [],
+    List<String> processes = const [],
+  }) => _move(path, owners, processes: processes, () async {
+    if (!_guard.canRemove(path)) return false;
+    if (!await _scanner.isUnlinked(path, _guard.home)) return false;
+    final info = await _scanner.inspect(path);
+    return !info.hasProtected && !info.unreadable;
+  });
 
   /// Moves an app the user installed. Its contents are the vendor's, so they
   /// are not searched for source code or keys.
@@ -41,10 +44,14 @@ class SafeTrash {
   Future<SkipReason?> _move(
     String path,
     List<String> owners,
-    Future<bool> Function() isSafe,
-  ) async {
+    Future<bool> Function() isSafe, {
+    List<String> processes = const [],
+  }) async {
     try {
       if (owners.isNotEmpty && await _system.isAnyRunning(owners)) {
+        return SkipReason.appOpen;
+      }
+      if (processes.isNotEmpty && await _system.isProcessRunning(processes)) {
         return SkipReason.appOpen;
       }
       if (!await isSafe()) return SkipReason.blocked;

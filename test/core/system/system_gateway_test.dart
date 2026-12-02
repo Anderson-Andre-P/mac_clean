@@ -15,4 +15,15 @@ void main() {
     expect(parse({'path': 1}), isNull);
     expect(parse('x'), isNull);
   });
+
+  test('finds no process with a name nobody uses', () async {
+    const gateway = MethodChannelSystemGateway();
+    expect(
+      await gateway.isProcessRunning([
+        'Mac'
+            'CleanNoSuchProcess',
+      ]),
+      isFalse,
+    );
+  });
 }

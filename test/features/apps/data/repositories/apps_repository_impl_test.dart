@@ -33,6 +33,10 @@ class _FakeSystem implements SystemGateway {
       bundleIds.any(running.contains);
 
   @override
+  Future<bool> isProcessRunning(List<String> names) async =>
+      names.any(running.contains);
+
+  @override
   Future<DiskCapacity> diskSpace() async => (total: 1, free: 1);
 
   @override
