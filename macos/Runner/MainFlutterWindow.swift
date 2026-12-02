@@ -4,10 +4,13 @@ import FlutterMacOS
 class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
-    let windowFrame = self.frame
     self.contentViewController = flutterViewController
-    self.setFrame(windowFrame, display: true)
-    self.minSize = NSSize(width: 1080, height: 700)
+    // Dart lays out down to this size (test/helpers/desktop_screen.dart).
+    self.contentMinSize = NSSize(width: 640, height: 480)
+    self.setContentSize(NSSize(width: 1180, height: 760))
+    self.center()
+    // After the default size: restores the one the user last chose.
+    self.setFrameAutosaveName("MainWindow")
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     SystemChannel.register(with: flutterViewController.engine.binaryMessenger)
