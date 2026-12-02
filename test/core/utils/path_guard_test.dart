@@ -152,4 +152,35 @@ void main() {
       expect(PathGuard.isRemovableBundle('com.apple.dt.Xcode'), isTrue);
     });
   });
+
+  group('the app never removes itself', () {
+    const bundle = '/Users/ana/Projects/mac/build/Debug/Mac Clean.app';
+    const guard = PathGuard(home: '/Users/ana', ownBundle: bundle);
+
+    test('nor any folder that holds it, whatever the case', () {
+      for (final path in [
+        bundle,
+        '$bundle/Contents',
+        '/Users/ana/Projects/mac/build',
+        '/Users/ana/Projects/mac/BUILD',
+        '/Users/ana/Projects/mac',
+      ]) {
+        expect(guard.canRemove(path), isFalse, reason: path);
+      }
+    });
+
+    test('but siblings are not affected', () {
+      for (final path in [
+        '/Users/ana/Projects/mac/build2',
+        '/Users/ana/Projects/mac/build/Release',
+      ]) {
+        expect(guard.canRemove(path), isTrue, reason: path);
+      }
+    });
+
+    test('the bundle comes from the executable', () {
+      expect(PathGuard.bundleOf('$bundle/Contents/MacOS/Mac Clean'), bundle);
+      expect(PathGuard.bundleOf('/usr/bin/dart'), isNull);
+    });
+  });
 }

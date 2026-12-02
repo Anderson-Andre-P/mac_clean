@@ -45,6 +45,7 @@ Future<void> setupDependencies() async {
       PathGuard(
         home: Platform.environment['HOME'] ?? '',
         protectedPaths: sl<FoldersStore>().protected,
+        ownBundle: PathGuard.bundleOf(Platform.resolvedExecutable),
       ),
     )
     ..registerSingleton(const DiskScanner())

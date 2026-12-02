@@ -9,6 +9,7 @@ final class PathGuard {
     required this.home,
     this.applications = '/Applications',
     this.protectedPaths = const [],
+    this.ownBundle,
   });
 
   final String home;
@@ -18,6 +19,23 @@ final class PathGuard {
 
   /// Folders the user chose to never scan or remove (RF30).
   final List<String> protectedPaths;
+
+  /// This app, wherever it is running from.
+  final String? ownBundle;
+
+  /// The app bundle that holds [executable], if any.
+  static String? bundleOf(String executable) {
+    const inside = '.app/Contents/MacOS/';
+    final end = executable.lastIndexOf(inside);
+    return end < 0 ? null : executable.substring(0, end + '.app'.length);
+  }
+
+  /// Whether [path] is this app, inside it or holds it.
+  bool _touchesOwnBundle(String path) {
+    final bundle = ownBundle;
+    return bundle != null &&
+        (_isSameOrInside(path, bundle) || _isSameOrInside(bundle, path));
+  }
 
   /// Home entries that are never removed, nor anything inside them.
   static const _blockedRoots = [
@@ -79,6 +97,7 @@ final class PathGuard {
     if (segments.length < 2) return false;
     if (segments.any(isProtectedName)) return false;
     if (_blockedRoots.any((r) => _isSameOrInside(relative, r))) return false;
+    if (_touchesOwnBundle(path)) return false;
     if (_keptFolders.any((k) => _isSameOrInside(k, relative))) return false;
     return !protectedPaths.any(
       (p) => _isSameOrInside(path, p) || _isSameOrInside(p, path),
@@ -93,7 +112,7 @@ final class PathGuard {
   /// [path] is not an app the user may uninstall.
   String? appRootOf(String path) {
     if (!_isTrustedHome || !_isNormalized(path)) return null;
-    if (!path.endsWith('.app')) return null;
+    if (!path.endsWith('.app') || _touchesOwnBundle(path)) return null;
     if (protectedPaths.any(
       (p) => _isSameOrInside(path, p) || _isSameOrInside(p, path),
     )) {
