@@ -10,10 +10,16 @@ import 'app_icon_button.dart';
 /// searches, a leading magnifier and, once there is text, a button that
 /// clears it.
 class AppSearchField extends StatefulWidget {
-  const AppSearchField({super.key, required this.hint, this.onChanged});
+  const AppSearchField({
+    super.key,
+    required this.hint,
+    this.onChanged,
+    this.initialText = '',
+  });
 
   final String hint;
   final ValueChanged<String>? onChanged;
+  final String initialText;
 
   @override
   State<AppSearchField> createState() => _AppSearchFieldState();
@@ -21,7 +27,7 @@ class AppSearchField extends StatefulWidget {
 
 /// Owns only the text being typed.
 class _AppSearchFieldState extends State<AppSearchField> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.initialText);
 
   @override
   void dispose() {

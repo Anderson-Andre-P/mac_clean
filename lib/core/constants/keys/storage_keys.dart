@@ -4,5 +4,7 @@ abstract final class StorageKeys {
   static const protectedFolders = 'protected_folders';
   static const projectFolders = 'project_folders';
   static const welcomed = 'welcomed';
+  static const idleDays = 'idle_days';
+  static const largeMegabytes = 'large_megabytes';
   static const devMode = 'dev_mode';
 }

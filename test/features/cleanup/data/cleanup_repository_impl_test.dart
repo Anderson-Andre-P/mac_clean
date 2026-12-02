@@ -35,6 +35,9 @@ class _FakeSystem implements SystemGateway {
       names.any(running.contains);
 
   @override
+  Future<void> revealInFinder(String path) async {}
+
+  @override
   Future<String?> pickFolder() async => null;
 
   @override

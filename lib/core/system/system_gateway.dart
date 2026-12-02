@@ -31,6 +31,9 @@ abstract interface class SystemGateway {
   /// Apps in the applications folders.
   Future<List<NativeApp>> installedApps();
 
+  /// Shows [path] selected in Finder.
+  Future<void> revealInFinder(String path);
+
   /// A folder chosen in the macOS picker; `null` when cancelled.
   Future<String?> pickFolder();
 
@@ -148,6 +151,10 @@ final class MethodChannelSystemGateway implements SystemGateway {
   }
 
   @override
+  Future<void> revealInFinder(String path) =>
+      _invoke<void>('revealInFinder', path);
+
+  @override
   Future<String?> pickFolder() => _invoke<String>('pickFolder');
 
   @override
@@ -157,9 +164,9 @@ final class MethodChannelSystemGateway implements SystemGateway {
   @override
   Future<void> openPrivacySettings() => _invoke<void>('openPrivacySettings');
 
-  Future<T?> _invoke<T>(String method) async {
+  Future<T?> _invoke<T>(String method, [Object? arguments]) async {
     try {
-      return await _channel.invokeMethod<T>(method);
+      return await _channel.invokeMethod<T>(method, arguments);
     } on PlatformException catch (error) {
       throw StorageException('$method failed', cause: error);
     } on MissingPluginException catch (error) {
