@@ -48,7 +48,7 @@ class CleanupReviewView extends StatelessWidget {
     ];
     return AppPage(
       header: [
-        const CleanupTitle(CleanupStrings.reviewTitle),
+        CleanupTitle(CleanupStrings.reviewTitle),
         if (state.unreadable.isNotEmpty) ...[
           AppInlineAlert(
             message: CleanupStrings.unreadable(state.unreadable.length),
@@ -67,7 +67,7 @@ class CleanupReviewView extends StatelessWidget {
                 context.read<CleanupBloc>().add(const CleanupScanRequested()),
           )
         else ...[
-          const AppInlineAlert(
+          AppInlineAlert(
             message: CleanupStrings.reviewHint,
             tone: AppTone.info,
             icon: Icons.info_outline,

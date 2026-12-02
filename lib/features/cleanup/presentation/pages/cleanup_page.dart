@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/strings/failure_strings.dart';
 import '../../../../core/utils/byte_size.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../../core/widgets/dialogs/app_progress_dialog.dart';
@@ -38,7 +39,7 @@ class CleanupPage extends StatelessWidget {
             CleanupStatus.failure => Center(
               child: AppErrorView(
                 title: CleanupStrings.failureTitle,
-                message: state.failure?.message ?? '',
+                message: FailureStrings.of(state.failure),
                 retryLabel: CleanupStrings.retry,
                 onRetry: () => context.read<CleanupBloc>().add(
                   const CleanupScanRequested(),
@@ -67,7 +68,7 @@ class CleanupPage extends StatelessWidget {
           onCancel: () =>
               context.read<CleanupBloc>().add(const CleanupScanCancelled()),
         ),
-        CleanupStatus.cleaning => const AppProgress(
+        CleanupStatus.cleaning => AppProgress(
           title: CleanupStrings.cleaning,
           message: CleanupStrings.cleaningMessage,
         ),

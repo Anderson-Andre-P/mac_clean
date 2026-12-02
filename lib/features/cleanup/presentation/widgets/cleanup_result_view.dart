@@ -29,7 +29,7 @@ class CleanupResultView extends StatelessWidget {
     final skipped = report?.skipped ?? const [];
     return AppPage(
       header: [
-        const CleanupTitle(CleanupStrings.resultTitle),
+        CleanupTitle(CleanupStrings.resultTitle),
         AppCard(
           padding: EdgeInsets.all(AppSpacing.x2l),
           child: Row(
