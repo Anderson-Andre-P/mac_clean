@@ -24,6 +24,14 @@ InventoryItem _copy(String path, List<String> twins) => InventoryItem(
   twins: twins,
 );
 
+const _data = InventoryItem(
+  paths: ['/h/userdata-qemu.img'],
+  type: InventoryType.emulatorData,
+  group: 'Pixel',
+  sizeBytes: 1,
+  risk: RiskLevel.amber,
+);
+
 void main() {
   late MockSearchInventory search;
   late MockRemoveInventoryItem remove;
@@ -146,5 +154,19 @@ void main() {
       ..add(InventoryItemConfirmed(b)),
     wait: const Duration(milliseconds: 30),
     verify: (_) => verify(() => remove(any())).called(1),
+  );
+
+  blocTest<InventoryBloc, InventoryState>(
+    'an emulator is measured again after a removal',
+    setUp: () {
+      when(() => remove(any()))
+          .thenAnswer((_) async => const Success<SkipReason?>(null));
+      when(() => search(any())).thenAnswer((_) async => const Success([]));
+    },
+    build: build,
+    seed: () => ready(const [_data]),
+    act: (bloc) => bloc.add(const InventoryItemConfirmed(_data)),
+    wait: const Duration(milliseconds: 10),
+    verify: (_) => verify(() => search(any())).called(1),
   );
 }

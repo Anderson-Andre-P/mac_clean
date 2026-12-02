@@ -74,7 +74,8 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     if (state.removing || !state.items.contains(item)) return;
     emit(state.copyWith(removing: true));
     final id = (state.notice?.id ?? 0) + 1;
-    emit(switch (await _remove(item)) {
+    final result = await _remove(item);
+    emit(switch (result) {
       Success(value: null) => state.copyWith(
         removing: false,
         items: _without(item),
@@ -89,6 +90,8 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
         notice: InventoryNotice(id, item, failure: failure),
       ),
     });
+    // The rows of one emulator share files: measure them again.
+    if (item.isEmulator && !isClosed) add(const InventorySearchRequested());
   }
 
   /// Drops [removed], what was inside it, and duplicates left without a copy.

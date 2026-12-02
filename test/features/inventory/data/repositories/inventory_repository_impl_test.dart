@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mac_clean/core/error/app_exception.dart';
 import 'package:mac_clean/core/system/disk_scanner.dart';
 import 'package:mac_clean/core/system/git_probe.dart';
 import 'package:mac_clean/core/system/safe_trash.dart';
@@ -78,7 +79,11 @@ void main() {
     for (final item in await repository(
       now: now,
     ).search(kind, SearchCancellation()))
-      item.path.substring(home.length + 1): item,
+      // The data of an emulator shares paths with its other rows.
+      if (item.type == InventoryType.emulatorData)
+        'data': item
+      else
+        item.path.substring(home.length + 1): item,
   };
 
   InventoryItem item(
@@ -414,13 +419,80 @@ void main() {
       expect(found[avd]!.paths, ['$home/$avd', '$home/.android/avd/Pixel.ini']);
       expect(found['$avd/cache.img']!.type, InventoryType.emulatorCache);
       expect(found['$avd/cache.img']!.risk, RiskLevel.green);
-      expect(found, hasLength(2));
+      expect(
+        found.values.map((i) => i.type),
+        unorderedEquals([
+          InventoryType.emulator,
+          InventoryType.emulatorData,
+          InventoryType.emulatorCache,
+        ]),
+      );
     });
 
     test('moves the emulator with its registration', () async {
       final found = await search(InventoryKind.emulators);
       expect(await remove(found[avd]!), isNull);
       expect(trashed, found[avd]!.paths);
+    });
+
+    group('reset', () {
+      InventoryItem reset(String name) =>
+          item('/x', InventoryType.emulatorData, group: name);
+
+      test('moves only the data, snapshots first', () async {
+        for (final name in [
+          'snapshots/default_boot/ram.bin',
+          'userdata-qemu.img',
+          'userdata-qemu.img.qcow2',
+          'encryptionkey.img',
+          'encryptionkey.img.qcow2',
+          'config.ini',
+          'sdcard.img',
+        ]) {
+          await write('$home/$avd/$name');
+        }
+        expect(await remove(reset('Pixel')), isNull);
+        expect(trashed, [
+          for (final name in [
+            'snapshots',
+            'cache.img',
+            'encryptionkey.img.qcow2',
+            'encryptionkey.img',
+            'userdata-qemu.img.qcow2',
+            'userdata-qemu.img',
+          ])
+            '$home/$avd/$name',
+        ]);
+      });
+
+      test('an open emulator is not touched', () async {
+        when(() => system.isProcessRunning(any()))
+            .thenAnswer((_) async => true);
+        expect(await remove(reset('Pixel')), SkipReason.appOpen);
+        expect(trashed, isEmpty);
+      });
+
+      test('stops when a file cannot be moved', () async {
+        await write('$home/$avd/userdata-qemu.img');
+        when(() => system.moveToTrash(any()))
+            .thenThrow(const StorageException('x'));
+        expect(await remove(reset('Pixel')), SkipReason.failed);
+        verify(() => system.moveToTrash(any())).called(1);
+      });
+
+      test('refuses names that leave the folder, and unknown ones', () async {
+        await write('$home/.android/avd/sub/Pixel.avd/cache.img');
+        for (final name in ['', '../avd/Pixel', 'sub/Pixel', 'Gone']) {
+          expect(await remove(reset(name)), SkipReason.blocked, reason: name);
+        }
+        expect(trashed, isEmpty);
+      });
+
+      test('a protected emulator stays', () async {
+        protected.add('$home/$avd');
+        expect(await remove(reset('Pixel')), SkipReason.blocked);
+        expect(trashed, isEmpty);
+      });
     });
 
     test('an open emulator stays', () async {

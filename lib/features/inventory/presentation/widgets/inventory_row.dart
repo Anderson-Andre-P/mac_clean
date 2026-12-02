@@ -74,7 +74,7 @@ class InventoryRow extends StatelessWidget {
         RevealButton(item.path),
         AppButton(
           key: InventoryKeys.remove(item),
-          label: InventoryStrings.move,
+          label: InventoryStrings.action(item),
           variant: AppButtonVariant.destructive,
           size: AppButtonSize.sm,
           expanded: false,
@@ -88,12 +88,12 @@ class InventoryRow extends StatelessWidget {
     final bloc = context.read<InventoryBloc>();
     final confirmed = await AppDialog.confirm(
       context,
-      title: InventoryStrings.confirmTitle(item.name),
+      title: InventoryStrings.confirmTitle(item),
       message: InventoryStrings.confirmMessage(
         item,
         formatBytes(item.sizeBytes),
       ),
-      confirmLabel: InventoryStrings.move,
+      confirmLabel: InventoryStrings.action(item),
       icon: Icons.delete_outline,
     );
     if (confirmed) bloc.add(InventoryItemConfirmed(item));

@@ -404,6 +404,22 @@ final class InventoryRepositoryImpl implements InventoryRepository {
           modified: (await FileStat.stat(folder)).modified,
         ),
       );
+      final data = await _existing(_emulatorData(folder));
+      var dataBytes = 0;
+      for (final path in data) {
+        dataBytes += (await _scanner.inspect(path)).sizeBytes;
+      }
+      if (dataBytes > 0) {
+        items.add(
+          InventoryItem(
+            paths: data,
+            type: InventoryType.emulatorData,
+            group: name,
+            sizeBytes: dataBytes,
+            risk: blocked ? RiskLevel.red : RiskLevel.amber,
+          ),
+        );
+      }
       for (final cache in _emulatorCaches(folder)) {
         final size = (await _scanner.inspect(cache)).sizeBytes;
         if (size == 0) continue;
@@ -426,6 +442,41 @@ final class InventoryRepositoryImpl implements InventoryRepository {
     '$folder/cache.img',
     '$folder/cache.img.qcow2',
   ];
+
+  /// What the emulator builds again on its next start, as with a wipe.
+  /// Snapshots go first: one must never outlive the data it belongs to. The
+  /// settings and the SD card are other files, and stay.
+  static List<String> _emulatorData(String folder) => [
+    '$folder/snapshots',
+    ..._emulatorCaches(folder),
+    '$folder/encryptionkey.img.qcow2',
+    '$folder/encryptionkey.img',
+    '$folder/userdata-qemu.img.qcow2',
+    '$folder/userdata-qemu.img',
+  ];
+
+  static Future<List<String>> _existing(List<String> paths) async => [
+    for (final path in paths)
+      if (await FileSystemEntity.type(path, followLinks: false) !=
+          FileSystemEntityType.notFound)
+        path,
+  ];
+
+  /// The files are read again: an interrupted reset can be finished.
+  Future<SkipReason?> _resetEmulator(String name) async {
+    if (name.isEmpty || name.contains('/')) return SkipReason.blocked;
+    final paths = await _existing(_emulatorData('$_avdFolder/$name.avd'));
+    if (paths.isEmpty) return SkipReason.blocked;
+    for (final path in paths) {
+      final reason = await _trash.move(
+        path,
+        processes: _emulatorProcess,
+        generated: true,
+      );
+      if (reason != null) return reason;
+    }
+    return null;
+  }
 
   bool _isEmulator(InventoryItem item) {
     final folder = '$_avdFolder/${item.group}.avd';
@@ -451,6 +502,8 @@ final class InventoryRepositoryImpl implements InventoryRepository {
             generated: true,
             check: () => _isGenerated(item.path),
           );
+        case InventoryType.emulatorData:
+          return await _resetEmulator(item.group);
         case InventoryType.emulator || InventoryType.emulatorCache:
           if (!_isEmulator(item)) return SkipReason.blocked;
           final reason = await _trash.move(

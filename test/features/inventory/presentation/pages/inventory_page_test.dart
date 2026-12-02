@@ -160,6 +160,31 @@ void main() {
     verify(() => bloc.add(const InventorySearchRequested())).called(1);
   });
 
+  testWidgets('a reset is named, explained and confirmed', (t) async {
+    const data = InventoryItem(
+      paths: ['/Users/ana/.android/avd/Pixel.avd/userdata-qemu.img'],
+      type: InventoryType.emulatorData,
+      group: 'Pixel',
+      sizeBytes: 6000000000,
+      risk: RiskLevel.amber,
+    );
+    await pump(
+      t,
+      const InventoryState(
+        kind: InventoryKind.emulators,
+        status: InventoryStatus.ready,
+        items: [data],
+      ),
+    );
+    await t.tap(find.byKey(InventoryKeys.remove(data)));
+    await t.pumpAndSettle();
+    expect(find.text('Resetar "Pixel"?'), findsOneWidget);
+    expect(find.textContaining('estado de fábrica na próxima'), findsOneWidget);
+    await t.tap(find.text(InventoryStrings.reset).last);
+    await t.pumpAndSettle();
+    verify(() => bloc.add(const InventoryItemConfirmed(data))).called(1);
+  });
+
   testWidgets('says why an item stayed', (t) async {
     final ready = state(InventoryStatus.ready);
     await pump(

@@ -157,7 +157,7 @@ class InventoryPage extends StatelessWidget {
     } else {
       AppSnackbar.success(
         context,
-        InventoryStrings.moved(formatBytes(notice.item.sizeBytes)),
+        InventoryStrings.done(notice.item, formatBytes(notice.item.sizeBytes)),
       );
     }
   }

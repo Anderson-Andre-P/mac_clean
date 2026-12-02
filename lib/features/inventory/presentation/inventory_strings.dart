@@ -22,7 +22,8 @@ abstract final class InventoryStrings {
       'Pacotes em Downloads, Mesa, Documentos e nas pastas de projetos. Confira '
           'se não é um release que você ainda usa.',
     InventoryKind.emulators =>
-      'Apague o emulador inteiro ou só o cache dele. Feche o emulador antes.',
+      'Apague o emulador inteiro, resete para o estado de fábrica ou limpe só o '
+          'cache. Feche o emulador antes; o Android Studio não é necessário.',
     InventoryKind.largeFiles =>
       'Arquivos pessoais a partir do tamanho escolhido em Configurações. A '
           'Biblioteca e repositórios ficam de fora.',
@@ -60,6 +61,7 @@ abstract final class InventoryStrings {
     InventoryType.package => 'Pacote Android',
     InventoryType.emulator => 'Emulador com dados',
     InventoryType.emulatorCache => 'Só o cache',
+    InventoryType.emulatorData => 'Só os dados: volta ao estado de fábrica',
     InventoryType.file => 'Arquivo',
     InventoryType.duplicate => 'Cópia',
     InventoryType.installer => 'Instalador',
@@ -73,11 +75,20 @@ abstract final class InventoryStrings {
   static String modified(DateTime d) =>
       'alterado em ${'${d.day}'.padLeft(2, '0')}/'
       '${'${d.month}'.padLeft(2, '0')}/${d.year}';
-  static String confirmTitle(String name) => 'Mover "$name"?';
+  static const reset = 'Resetar emulador';
+  static String action(InventoryItem item) =>
+      item.type == InventoryType.emulatorData ? reset : move;
+  static String confirmTitle(InventoryItem item) =>
+      item.type == InventoryType.emulatorData
+      ? 'Resetar "${item.name}"?'
+      : 'Mover "${item.name}"?';
   static String confirmMessage(InventoryItem item, String size) {
     final note = switch (item.type) {
       InventoryType.emulator =>
         'Os apps e dados dentro do emulador vão junto. ',
+      InventoryType.emulatorData =>
+        'Apps, contas, dados e snapshots voltam ao estado de fábrica na próxima '
+            'abertura. O cartão SD e as configurações ficam. ',
       InventoryType.dependencies => 'Serão baixadas de novo quando precisar. ',
       InventoryType.build => 'Será gerado de novo no próximo build. ',
       _ => '',
@@ -86,7 +97,10 @@ abstract final class InventoryStrings {
         'esvaziada.';
   }
 
-  static String moved(String size) => '$size movidos para a Lixeira';
+  static String done(InventoryItem item, String size) =>
+      item.type == InventoryType.emulatorData
+      ? 'Emulador resetado: $size na Lixeira'
+      : '$size movidos para a Lixeira';
   static const notMoved = 'Nada foi movido';
   static String reason(SkipReason reason) => switch (reason) {
     SkipReason.blocked => 'Bloqueado pela proteção.',

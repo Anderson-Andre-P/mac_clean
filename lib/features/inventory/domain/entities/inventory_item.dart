@@ -8,6 +8,9 @@ enum InventoryType {
   package,
   emulator,
   emulatorCache,
+
+  /// Data of an emulator: without it, it starts as new.
+  emulatorData,
   file,
   duplicate,
   installer,
@@ -41,7 +44,14 @@ final class InventoryItem extends Equatable {
 
   String get path => paths.first;
 
-  String get name => path.split('/').last;
+  String get name => isEmulator ? group : path.split('/').last;
+
+  bool get isEmulator => switch (type) {
+    InventoryType.emulator ||
+    InventoryType.emulatorCache ||
+    InventoryType.emulatorData => true,
+    _ => false,
+  };
 
   bool get isRemovable => risk != RiskLevel.red;
 
