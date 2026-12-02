@@ -1,11 +1,11 @@
-/// User-facing copy of Full Disk Access (pt-BR).
+import '../../l10n/l10n.dart';
+
+/// User-facing copy of Full Disk Access.
 abstract final class AccessStrings {
-  static const title = 'Acesso total ao disco';
-  static const hint =
-      'Opcional. Sem ele, o macOS esconde algumas pastas do app. Depois de '
-      'permitir, pode ser preciso reabrir o Mac Clean.';
-  static const granted = 'Permitido';
-  static const missing = 'Não permitido';
-  static const open = 'Abrir Ajustes';
-  static const check = 'Verificar de novo';
+  static String get title => L10n.current.accessTitle;
+  static String get hint => L10n.current.accessHint;
+  static String get granted => L10n.current.accessGranted;
+  static String get missing => L10n.current.accessMissing;
+  static String get open => L10n.current.accessOpen;
+  static String get check => L10n.current.accessCheck;
 }

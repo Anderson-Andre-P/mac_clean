@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 const _units = ['B', 'KB', 'MB', 'GB', 'TB'];
 
 /// `9,8 GB` — decimal units, the same Finder shows.
@@ -8,8 +10,9 @@ String formatBytes(int bytes) {
     value /= 1000;
     unit++;
   }
+  final separator = Intl.defaultLocale == 'en' ? '.' : ',';
   final digits = unit >= 3 && value < 99.95 ? 1 : 0;
-  final text = value.toStringAsFixed(digits).replaceAll('.', ',');
-  return '${text.endsWith(',0') ? text.substring(0, text.length - 2) : text} '
+  final text = value.toStringAsFixed(digits).replaceAll('.', separator);
+  return '${text.endsWith('${separator}0') ? text.substring(0, text.length - 2) : text} '
       '${_units[unit]}';
 }

@@ -1,12 +1,14 @@
+import '../../l10n/l10n.dart';
+
 /// User-facing strings shared by `core/widgets` and every feature.
 /// Feature-specific copy lives in each feature's own `*_strings.dart`.
 abstract final class CommonStrings {
   static const showPassword = 'Mostrar senha';
   static const hidePassword = 'Ocultar senha';
   static const back = 'Voltar';
-  static const cancel = 'Cancelar';
-  static const ok = 'Entendi';
-  static const close = 'Fechar';
+  static String get cancel => L10n.current.commonCancel;
+  static String get ok => L10n.current.commonOk;
+  static String get close => L10n.current.commonClose;
   static const readOnlySeal = 'SOMENTE LEITURA';
 
   // Form fields
@@ -27,7 +29,7 @@ abstract final class CommonStrings {
   static const addTag = 'Adicionar...';
 
   // Bars and search
-  static const clearSearch = 'Limpar busca';
+  static String get clearSearch => L10n.current.commonClearSearch;
   static const sort = 'Ordenar';
   static String filtersOn(int n) => switch (n) {
     0 => 'Filtros',
@@ -69,10 +71,10 @@ abstract final class CommonStrings {
   static const offlineMessage =
       'As alterações ficam salvas no aparelho e sincronizam quando a '
       'conexão voltar.';
-  static String pendingChanges(int n) =>
-      n == 1 ? '1 alteração pendente' : '$n alterações pendentes';
-  static String errorCode(String code) =>
-      'Se persistir, informe o código $code.';
+  static String pendingChanges(int n) => n == 1
+      ? L10n.current.commonPendingChangesOne
+      : L10n.current.commonPendingChangesOther(n);
+  static String errorCode(String code) => L10n.current.commonErrorCode(code);
 
   // Navigation
   static const moreActions = 'Mais ações';
@@ -80,7 +82,7 @@ abstract final class CommonStrings {
   static String stepOf(int step, int total) => 'Passo $step de $total';
   static String stepPosition(int step, int total, String label) =>
       'Passo $step de $total: $label';
-  static const retry = 'Tentar novamente';
+  static String get retry => L10n.current.commonRetry;
   static const genericError = 'Algo deu errado. Tente de novo em instantes.';
   static const offline = 'Sem conexão. Tente de novo em instantes.';
 }

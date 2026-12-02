@@ -7,7 +7,7 @@ import 'package:equatable/equatable.dart';
 sealed class Failure extends Equatable {
   const Failure(this.message);
 
-  /// Human-readable, user-facing (pt-BR). Widgets may show this directly.
+  /// For logs. Widgets show `FailureStrings.of`, in the user's language.
   final String message;
 
   @override

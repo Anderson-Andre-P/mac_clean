@@ -14,6 +14,7 @@ import '../folders/folders_bloc.dart';
 import '../folders/folders_store.dart';
 import '../limits/limits_bloc.dart';
 import '../limits/limits_store.dart';
+import '../l10n/language/language_bloc.dart';
 import '../logging/app_logger.dart';
 import '../logging/debug_app_logger.dart';
 import '../storage/prefs/preferences_storage.dart';
@@ -39,6 +40,7 @@ Future<void> setupDependencies() async {
     ..registerSingleton<AppLogger>(const DebugAppLogger())
     ..registerSingleton<PreferencesStorage>(SharedPreferencesStorage(prefs))
     ..registerLazySingleton(() => ThemeModeBloc(sl()))
+    ..registerLazySingleton(() => LanguageBloc(sl()))
     ..registerLazySingleton(() => DevModeBloc(sl()))
     // Without a trustworthy HOME the guard refuses every path.
     ..registerSingleton(FoldersStore(SharedPreferencesStorage(prefs)))

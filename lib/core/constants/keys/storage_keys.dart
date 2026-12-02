@@ -8,5 +8,6 @@ abstract final class StorageKeys {
   static const largeMegabytes = 'large_megabytes';
   static const oldDownloadDays = 'old_download_days';
   static const disabledCategories = 'disabled_categories';
+  static const language = 'language';
   static const devMode = 'dev_mode';
 }

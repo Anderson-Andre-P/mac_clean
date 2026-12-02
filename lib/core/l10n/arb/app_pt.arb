@@ -1,0 +1,489 @@
+{
+  "@@locale": "pt",
+  "welcomeTitle": "Boas-vindas ao Mac Clean",
+  "welcomeSubtitle": "Libere espaço com poucos cliques e sem surpresas.",
+  "welcomePointTrash": "Tudo vai para a Lixeira: você pode restaurar enquanto não a esvaziar.",
+  "welcomePointSafe": "Código-fonte, .git e chaves nunca são removidos.",
+  "welcomePointPrivate": "Nada sai do seu Mac: sem conta, sem internet e sem telemetria.",
+  "welcomeStart": "Começar",
+  "cleanupHomeTitleMac": "Início",
+  "cleanupHomeTitleDev": "Caches de desenvolvimento",
+  "cleanupDiskTitle": "Disco do Mac",
+  "cleanupDiskUsage": "{used} usados de {total}",
+  "@cleanupDiskUsage": {
+    "placeholders": {
+      "used": {},
+      "total": {}
+    }
+  },
+  "cleanupDiskFreeLabel": "Livre",
+  "cleanupDiskRest": "macOS e outros",
+  "cleanupDiskMeasuringRest": "Ainda medindo",
+  "cleanupMeasuring": "Medindo…",
+  "cleanupNotMeasured": "Não medido",
+  "cleanupDiskPartApps": "Apps",
+  "cleanupDiskPartDocuments": "Documentos",
+  "cleanupDiskPartMedia": "Fotos, vídeos e músicas",
+  "cleanupDiskPartAppData": "Dados de apps",
+  "cleanupDiskPartDevelopment": "Desenvolvimento",
+  "cleanupReadyTitle": "Pronto para procurar espaço",
+  "cleanupReadyMessageMac": "Vamos analisar caches e registros da sua pasta Biblioteca. Nada é removido nesta etapa.",
+  "cleanupReadyMessageDev": "Vamos analisar caches do Gradle, npm, CocoaPods, Android e Xcode. Nada é removido nesta etapa.",
+  "cleanupScan": "Escanear agora",
+  "cleanupScanningTitle": "Varredura em andamento",
+  "cleanupScanningMessage": "Procurando espaço recuperável. Nada é removido nesta etapa.",
+  "cleanupCleaningMessage": "Cada item é conferido de novo antes de ser movido.",
+  "cleanupFoundSoFar": "{size} encontrados até agora",
+  "@cleanupFoundSoFar": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "cleanupCancel": "Cancelar",
+  "cleanupReviewTitle": "Revisão",
+  "cleanupReviewHint": "Só itens seguros vêm marcados. Tudo vai para a Lixeira e pode ser restaurado enquanto ela não for esvaziada.",
+  "cleanupUnreadableOne": "1 local não pôde ser lido por falta de permissão.",
+  "cleanupUnreadableOther": "{n} locais não puderam ser lidos por falta de permissão.",
+  "@cleanupUnreadableOther": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "cleanupEmptyTitle": "Seu Mac está em ordem",
+  "cleanupEmptyMessage": "Não encontramos itens seguros para remover.",
+  "cleanupScanAgain": "Escanear de novo",
+  "cleanupClean": "Limpar",
+  "cleanupCleanSelected": "Limpar selecionados",
+  "cleanupCleanAllCachesMac": "Limpar todos os caches",
+  "cleanupCleanAllCachesDev": "Limpar todos os caches Dev",
+  "cleanupExpand": "Mostrar itens",
+  "cleanupCollapse": "Ocultar itens",
+  "cleanupItemsOne": "1 item",
+  "cleanupItemsOther": "{n} itens",
+  "@cleanupItemsOther": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "cleanupSelectionOne": "1 item · {size}",
+  "@cleanupSelectionOne": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "cleanupSelectionOther": "{n} itens · {size}",
+  "@cleanupSelectionOther": {
+    "placeholders": {
+      "n": {},
+      "size": {}
+    }
+  },
+  "cleanupCategoryAppCaches": "Caches de apps",
+  "cleanupCategoryBrowserCaches": "Cache de navegadores",
+  "cleanupCategoryLogs": "Logs",
+  "cleanupCategoryDevCaches": "Caches de desenvolvimento",
+  "cleanupRiskGreen": "Seguro",
+  "cleanupRiskAmber": "Revise",
+  "cleanupRiskRed": "Bloqueado",
+  "cleanupConfirmTitle": "Mover {size} para a Lixeira?",
+  "@cleanupConfirmTitle": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "cleanupConfirmAllTitleMac": "Limpar todos os caches do Mac?",
+  "cleanupConfirmAllTitleDev": "Limpar todos os caches Dev?",
+  "cleanupConfirmMessage": "{items}, {size} no total. Você pode restaurar tudo pela Lixeira enquanto ela não for esvaziada.",
+  "@cleanupConfirmMessage": {
+    "placeholders": {
+      "items": {},
+      "size": {}
+    }
+  },
+  "cleanupConfirmAllNoteMac": "Caches de desenvolvimento não entram.",
+  "cleanupConfirmAllNoteDev": "Builds, projetos e emuladores não entram.",
+  "cleanupConfirm": "Mover para a Lixeira",
+  "cleanupCleaning": "Movendo para a Lixeira…",
+  "cleanupResultTitle": "Limpeza concluída",
+  "cleanupMoved": "{size} movidos para a Lixeira",
+  "@cleanupMoved": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "cleanupMovedNothing": "Nada foi movido",
+  "cleanupTrashNote": "O espaço só é liberado no disco quando você esvazia a Lixeira.",
+  "cleanupOpenTrash": "Abrir a Lixeira",
+  "cleanupBackToReview": "Voltar à revisão",
+  "cleanupBackHome": "Voltar ao início",
+  "cleanupSkippedTitle": "Não foi possível mover",
+  "cleanupSkipReasonBlocked": "Bloqueado pela proteção",
+  "cleanupSkipReasonAppOpen": "O app ou processo está aberto. Feche e tente de novo",
+  "cleanupSkipReasonFailed": "O macOS não permitiu mover",
+  "cleanupFailureTitle": "Não deu certo",
+  "cleanupRetry": "Tentar de novo",
+  "homeAppName": "Mac Clean",
+  "homeCleanup": "Limpeza",
+  "homeApps": "Aplicativos",
+  "homeFiles": "Arquivos",
+  "homeSpaceMap": "Mapa",
+  "homeDev": "Dev",
+  "homeTabLarge": "Grandes",
+  "homeTabDuplicates": "Duplicados",
+  "homeTabInstallers": "Instaladores",
+  "homeTabDownloads": "Downloads",
+  "homeTabCaches": "Caches",
+  "homeTabProjects": "Projetos",
+  "homeTabPackages": "APKs",
+  "homeTabEmulators": "Emuladores",
+  "homeTabSimulators": "Simuladores",
+  "homeSettings": "Configurações",
+  "settingsTitle": "Configurações",
+  "settingsAppearance": "Aparência",
+  "settingsThemeSystem": "Sistema",
+  "settingsThemeLight": "Claro",
+  "settingsThemeDark": "Escuro",
+  "settingsDevMode": "Modo Dev",
+  "settingsDevModeHint": "Mostra a aba Dev, para limpar caches de ferramentas de programação.",
+  "settingsLimits": "Limites",
+  "settingsLargeLabel": "Arquivo grande a partir de",
+  "settingsDownloadLabel": "Download antigo depois de",
+  "settingsIdleLabel": "Projeto parado depois de",
+  "settingsMegabytes": "{n} MB",
+  "@settingsMegabytes": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "settingsGigabytes": "{n} GB",
+  "@settingsGigabytes": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "settingsDays": "{n} dias",
+  "@settingsDays": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "settingsProtectedFolders": "Pastas protegidas",
+  "settingsProtectedHint": "O app nunca remove nada destas pastas. Use também para ignorar projetos.",
+  "settingsAbout": "Sobre",
+  "settingsVersion": "Versão {version} ({build})",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {},
+      "build": {}
+    }
+  },
+  "spaceMapTitle": "Mapa de espaço",
+  "spaceMapHint": "Veja o que ocupa sua pasta. Esta tela só mostra; nada é removido aqui.",
+  "spaceMapSearch": "Buscar por nome ou extensão nesta pasta",
+  "spaceMapNoMatch": "Nada com esse nome nesta pasta.",
+  "spaceMapStart": "Analisar",
+  "spaceMapBack": "Voltar",
+  "spaceMapMeasuringTitle": "Mapeamento em andamento",
+  "spaceMapMeasuringMessage": "Medindo o tamanho de cada pasta. Nada é removido.",
+  "spaceMapProgress": "{done} de {total} itens medidos",
+  "@spaceMapProgress": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
+  "spaceMapStop": "Parar e ver o que já foi medido",
+  "spaceMapNotMeasured": "Não medido",
+  "spaceMapPartial": "Parcial",
+  "spaceMapHome": "Sua pasta",
+  "spaceMapEmptyTitle": "Pasta vazia",
+  "spaceMapEmptyMessage": "Não há nada aqui.",
+  "spaceMapFailureTitle": "Não foi possível abrir",
+  "spaceMapOpen": "Abrir",
+  "inventoryTitleProjects": "Projetos e builds",
+  "inventoryTitlePackages": "APKs e AABs",
+  "inventoryTitleEmulators": "Emuladores Android",
+  "inventoryTitleSimulators": "Simuladores iOS",
+  "inventoryTitleLargeFiles": "Arquivos grandes",
+  "inventoryTitleDuplicates": "Duplicados",
+  "inventoryTitleInstallers": "Instaladores",
+  "inventoryTitleOldDownloads": "Downloads antigos",
+  "inventoryHintProjects": "Pastas geradas (build, node_modules, Pods) dos seus projetos. Código-fonte, .git e chaves nunca entram.",
+  "inventoryHintPackages": "Pacotes em Downloads, Mesa, Documentos e nas pastas de projetos. Confira se não é um release que você ainda usa.",
+  "inventoryHintEmulators": "Apague o emulador inteiro, resete para o estado de fábrica ou limpe só o cache. Feche o emulador antes; o Android Studio não é necessário.",
+  "inventoryHintSimulators": "Simuladores do Xcode, apagados pela ferramenta da Apple. Não vão para a Lixeira: a exclusão é definitiva. Feche o simulador antes.",
+  "inventoryHintLargeFiles": "Arquivos pessoais a partir do tamanho escolhido em Configurações. A Biblioteca e repositórios ficam de fora.",
+  "inventoryHintDuplicates": "Arquivos idênticos com 10 MB ou mais. A última cópia nunca é removida.",
+  "inventoryHintInstallers": "Arquivos .dmg, .pkg, .iso, .xip e .zip em Downloads, Mesa e Documentos. Um .zip pode guardar algo seu: confira antes.",
+  "inventoryHintOldDownloads": "Arquivos em Downloads sem alteração há mais tempo que o prazo escolhido em Configurações.",
+  "inventoryOneByOne": "Cada item é removido individualmente.",
+  "inventorySearch": "Procurar",
+  "inventorySearchAgain": "Procurar de novo",
+  "inventorySearchingTitle": "Varredura em andamento",
+  "inventorySearching": "Procurando em {title}. Isso pode levar alguns minutos e nada é removido nesta etapa.",
+  "@inventorySearching": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "inventoryRemoving": "Removendo…",
+  "inventoryDeletingMessage": "O simulador é conferido antes de ser apagado.",
+  "inventoryMoving": "Movendo para a Lixeira…",
+  "inventoryMovingMessage": "O item é conferido de novo antes de ir.",
+  "inventoryCancel": "Cancelar",
+  "inventoryEmptyTitle": "Nada encontrado",
+  "inventoryEmptyMessage": "Não há nada para remover aqui.",
+  "inventoryNoFolders": "Escolha ao menos uma pasta para procurar projetos.",
+  "inventoryProjectFolders": "Pastas de projetos",
+  "inventoryFailureTitle": "Não deu certo",
+  "inventoryMove": "Mover para a Lixeira",
+  "inventorySummaryOne": "1 item · {size}",
+  "@inventorySummaryOne": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "inventorySummaryOther": "{n} itens · {size}",
+  "@inventorySummaryOther": {
+    "placeholders": {
+      "n": {},
+      "size": {}
+    }
+  },
+  "inventoryTypeBuild": "Build",
+  "inventoryTypeDependencies": "Dependências",
+  "inventoryTypePackage": "Pacote Android",
+  "inventoryTypeEmulator": "Emulador com dados",
+  "inventoryTypeEmulatorCache": "Só o cache",
+  "inventoryTypeEmulatorData": "Só os dados: volta ao estado de fábrica",
+  "inventoryTypeSimulator": "Simulador com apps e dados",
+  "inventoryTypeFile": "Arquivo",
+  "inventoryTypeDuplicate": "Cópia",
+  "inventoryTypeInstaller": "Instalador",
+  "inventoryTypeDownload": "Download",
+  "inventoryRiskGreen": "Seguro",
+  "inventoryRiskAmber": "Revise",
+  "inventoryRiskRed": "Bloqueado",
+  "inventoryModifiedOn": "alterado em {day}/{month}/{year}",
+  "@inventoryModifiedOn": {
+    "placeholders": {
+      "day": {},
+      "month": {},
+      "year": {}
+    }
+  },
+  "inventoryReset": "Resetar emulador",
+  "inventoryDeleteForever": "Apagar definitivamente",
+  "inventoryConfirmTitleEmulatorData": "Resetar \"{name}\"?",
+  "@inventoryConfirmTitleEmulatorData": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "inventoryConfirmTitleSimulator": "Apagar \"{name}\" para sempre?",
+  "@inventoryConfirmTitleSimulator": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "inventoryConfirmTitle": "Mover \"{name}\"?",
+  "@inventoryConfirmTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "inventoryConfirmSimulator": "{size}. O simulador e os apps e dados dentro dele serão apagados para sempre. Não vão para a Lixeira e não é possível desfazer.",
+  "@inventoryConfirmSimulator": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "inventoryConfirmMessageEmulator": "Os apps e dados dentro do emulador vão junto. ",
+  "inventoryConfirmMessageEmulatorData": "Apps, contas, dados e snapshots voltam ao estado de fábrica na próxima abertura. O cartão SD e as configurações ficam. ",
+  "inventoryConfirmMessageDependencies": "Serão baixadas de novo quando precisar. ",
+  "inventoryConfirmMessageBuild": "Será gerado de novo no próximo build. ",
+  "inventoryConfirmMove": "{size}. {note}Você pode restaurar pela Lixeira enquanto ela não for esvaziada.",
+  "@inventoryConfirmMove": {
+    "placeholders": {
+      "size": {},
+      "note": {}
+    }
+  },
+  "inventoryDoneEmulatorData": "Emulador resetado: {size} na Lixeira",
+  "@inventoryDoneEmulatorData": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "inventoryDoneSimulator": "Simulador apagado: {size}",
+  "@inventoryDoneSimulator": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "inventoryDone": "{size} movidos para a Lixeira",
+  "@inventoryDone": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "inventoryNotMoved": "Nada foi removido",
+  "inventoryReasonBlocked": "Bloqueado pela proteção.",
+  "inventoryReasonAppOpen": "Está aberto. Feche e tente de novo.",
+  "inventoryReasonFailed": "O macOS não permitiu.",
+  "appsTitle": "Aplicativos",
+  "appsSummaryOne": "1 app · {size}",
+  "@appsSummaryOne": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "appsSummaryOther": "{n} apps · {size}",
+  "@appsSummaryOther": {
+    "placeholders": {
+      "n": {},
+      "size": {}
+    }
+  },
+  "appsSearch": "Buscar aplicativo",
+  "appsNoMatch": "Nenhum aplicativo com esse nome.",
+  "appsMeasuring": "Calculando…",
+  "appsSystem": "Vem com o macOS ou não pode ser removido",
+  "appsClearCache": "Limpar cache",
+  "appsUninstall": "Desinstalar",
+  "appsEmptyTitle": "Nenhum app encontrado",
+  "appsEmptyMessage": "Não há apps na pasta Aplicativos.",
+  "appsReload": "Atualizar",
+  "appsFailureTitle": "Não deu certo",
+  "appsSizes": "App {app} · Dados e caches {other}",
+  "@appsSizes": {
+    "placeholders": {
+      "app": {},
+      "other": {}
+    }
+  },
+  "appsLastUsedUnknown": "Último uso desconhecido",
+  "appsUsedToday": "Usado hoje",
+  "appsUsedYesterday": "Usado ontem",
+  "appsUsedDays": "Usado há {days} dias",
+  "@appsUsedDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "appsUsedMonth": "Usado há 1 mês",
+  "appsUsedMonths": "Usado há {n} meses",
+  "@appsUsedMonths": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "appsUsedYear": "Usado há 1 ano",
+  "appsUsedYears": "Usado há {n} anos",
+  "@appsUsedYears": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "appsUninstallTitle": "Desinstalar {name}",
+  "@appsUninstallTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "appsBack": "Voltar aos apps",
+  "appsHint": "Dados e preferências não vêm marcados. Marque um a um se quiser remover tudo. Apps que exigem senha devem ser removidos pelo Finder.",
+  "appsKindApp": "Aplicativo",
+  "appsKindCache": "Cache",
+  "appsKindLogs": "Logs",
+  "appsKindSavedState": "Estado das janelas",
+  "appsKindPreferences": "Preferências",
+  "appsKindData": "Dados do app",
+  "appsRiskGreen": "Seguro",
+  "appsRiskAmber": "Revise",
+  "appsRiskRed": "Bloqueado",
+  "appsSelectionOne": "1 item · {size}",
+  "@appsSelectionOne": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "appsSelectionOther": "{n} itens · {size}",
+  "@appsSelectionOther": {
+    "placeholders": {
+      "n": {},
+      "size": {}
+    }
+  },
+  "appsMove": "Mover para a Lixeira",
+  "appsConfirmTitle": "Mover itens de {name}?",
+  "@appsConfirmTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "appsConfirmMessage": "{selection}. Você pode restaurar pela Lixeira enquanto ela não for esvaziada.",
+  "@appsConfirmMessage": {
+    "placeholders": {
+      "selection": {}
+    }
+  },
+  "appsMoved": "{size} movidos para a Lixeira",
+  "@appsMoved": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "appsMovedNothing": "Nada foi movido",
+  "appsSkippedBlocked": "bloqueado pela proteção",
+  "appsSkippedAppOpen": "o app está aberto, feche e tente de novo",
+  "appsSkippedFailed": "o macOS não permitiu; se pedir senha, remova pelo Finder",
+  "appsSkippedOne": "1 item ficou: {why}.",
+  "@appsSkippedOne": {
+    "placeholders": {
+      "why": {}
+    }
+  },
+  "appsSkippedOther": "{n} itens ficaram: {why}.",
+  "@appsSkippedOther": {
+    "placeholders": {
+      "n": {},
+      "why": {}
+    }
+  },
+  "folderAdd": "Escolher pasta",
+  "folderReveal": "Mostrar no Finder",
+  "folderPreview": "Pré-visualizar",
+  "folderRemove": "Remover da lista",
+  "accessTitle": "Acesso total ao disco",
+  "accessHint": "Opcional. Sem ele, o macOS esconde algumas pastas do app. Depois de permitir, pode ser preciso reabrir o Mac Clean.",
+  "accessGranted": "Permitido",
+  "accessMissing": "Não permitido",
+  "accessOpen": "Abrir Ajustes",
+  "accessCheck": "Verificar de novo",
+  "commonCancel": "Cancelar",
+  "commonOk": "Entendi",
+  "commonClose": "Fechar",
+  "commonClearSearch": "Limpar busca",
+  "commonPendingChangesOne": "1 alteração pendente",
+  "commonPendingChangesOther": "{n} alterações pendentes",
+  "@commonPendingChangesOther": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "commonErrorCode": "Se persistir, informe o código {code}.",
+  "@commonErrorCode": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "commonRetry": "Tentar novamente",
+  "failureStorage": "Não foi possível acessar os dados do aparelho.",
+  "failureNetwork": "Sem conexão. Tente de novo em instantes.",
+  "failureUnexpected": "Algo deu errado. Tente de novo.",
+  "settingsLanguage": "Idioma",
+  "settingsLanguageSystem": "Sistema",
+  "settingsLanguagePortuguese": "Português (Brasil)",
+  "settingsLanguageEnglish": "English"
+}

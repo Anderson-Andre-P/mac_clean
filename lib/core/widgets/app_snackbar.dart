@@ -95,10 +95,16 @@ abstract final class AppSnackbar {
     String title, {
     required VoidCallback onRetry,
     String? description,
-    String actionLabel = CommonStrings.retry,
+    String? actionLabel,
   }) => _show(
     context,
-    _Toast(_ToastKind.failure, title, description, actionLabel, onRetry),
+    _Toast(
+      _ToastKind.failure,
+      title,
+      description,
+      actionLabel ?? CommonStrings.retry,
+      onRetry,
+    ),
   );
 
   /// Visible toasts, newest first.
