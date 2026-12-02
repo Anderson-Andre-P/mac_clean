@@ -39,8 +39,6 @@ class FolderListEditor extends StatelessWidget {
               IconButton(
                 key: removeKey(path),
                 tooltip: FolderStrings.remove,
-                alignment: Alignment.centerRight,
-                padding: EdgeInsets.zero,
                 icon: Icon(Icons.close, color: c.textSecondary),
                 onPressed: () => bloc.add(FolderRemoved(list, path)),
               ),
