@@ -21,7 +21,6 @@ __pycache__/
 
 # Flutter/Dart/Pub related
 **/doc/api/
-**/ios/Flutter/.last_build_id
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
@@ -35,9 +34,6 @@ app.*.symbols
 app.*.map.json
 
 # Android Studio
-/android/app/debug
-/android/app/profile
-/android/app/release
 
 # Local config (see .env.example.json)
 .env.json
