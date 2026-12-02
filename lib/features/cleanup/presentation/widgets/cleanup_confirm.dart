@@ -19,9 +19,11 @@ Future<void> confirmCleanup(
   final confirmed = await AppDialog.confirm(
     context,
     title: allCaches
-        ? CleanupStrings.confirmAllTitle
+        ? CleanupStrings.confirmAllTitle(bloc.state.scope)
         : CleanupStrings.confirmTitle(size),
-    message: allCaches ? '$message ${CleanupStrings.confirmAllNote}' : message,
+    message: allCaches
+        ? '$message ${CleanupStrings.confirmAllNote(bloc.state.scope)}'
+        : message,
     confirmLabel: CleanupStrings.confirm,
     icon: Icons.delete_outline,
   );

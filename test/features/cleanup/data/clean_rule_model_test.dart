@@ -43,6 +43,10 @@ void main() {
       _json(paths: <String>[]),
       _json(paths: [1]),
       _json(risk: 'blue'),
+      {
+        ..._json(),
+        'closeProcesses': ['a b;c'],
+      },
       'text',
     ]) {
       expect(CleanRuleModel.fromJson(bad), isNull, reason: '$bad');

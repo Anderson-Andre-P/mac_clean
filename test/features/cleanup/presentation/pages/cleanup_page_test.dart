@@ -164,10 +164,39 @@ void main() {
     await pump(t, review);
     await t.tap(find.byKey(CleanupKeys.cleanAll));
     await t.pumpAndSettle();
-    expect(find.text(CleanupStrings.confirmAllTitle), findsOneWidget);
+    expect(
+      find.text(CleanupStrings.confirmAllTitle(CleanupScope.mac)),
+      findsOneWidget,
+    );
     await t.tap(find.text(CleanupStrings.confirm));
     await t.pumpAndSettle();
     verify(() => bloc.add(CleanupCleanConfirmed([app]))).called(1);
+  });
+
+  testWidgets('a category without safe items has nothing to clean', (t) async {
+    const amber = CleanItem(
+      path: '/Users/ana/.gradle/wrapper/dists/gradle-8',
+      sizeBytes: 1,
+      rule: CleanRule(
+        id: 'w',
+        category: CleanCategory.devCaches,
+        risk: RiskLevel.amber,
+        reasons: {},
+        paths: [],
+      ),
+    );
+    await pump(
+      t,
+      const CleanupState(
+        scope: CleanupScope.dev,
+        status: CleanupStatus.review,
+        items: [amber],
+      ),
+    );
+    await t.tap(find.byKey(CleanupKeys.cleanCategory(CleanCategory.devCaches)));
+    await t.pumpAndSettle();
+    expect(find.text(CleanupStrings.confirm), findsNothing);
+    expect(find.text('Limpar todos os caches Dev'), findsOneWidget);
   });
 
   testWidgets('an expanded category cleans one item', (t) async {

@@ -6,10 +6,28 @@ import '../domain/entities/clean_item.dart';
 import '../domain/entities/clean_report.dart';
 import '../domain/entities/disk_space.dart';
 
+/// What a cleanup screen covers.
+enum CleanupScope {
+  /// Apps, browsers and logs.
+  mac({
+    CleanCategory.appCaches,
+    CleanCategory.browserCaches,
+    CleanCategory.logs,
+  }),
+
+  /// Development tools, only in Dev Mode.
+  dev({CleanCategory.devCaches});
+
+  const CleanupScope(this.categories);
+
+  final Set<CleanCategory> categories;
+}
+
 enum CleanupStatus { idle, scanning, review, cleaning, done, failure }
 
 final class CleanupState extends Equatable {
   const CleanupState({
+    this.scope = CleanupScope.mac,
     this.status = CleanupStatus.idle,
     this.disk,
     this.items = const [],
@@ -19,6 +37,7 @@ final class CleanupState extends Equatable {
     this.failure,
   });
 
+  final CleanupScope scope;
   final CleanupStatus status;
   final DiskSpace? disk;
   final List<CleanItem> items;
@@ -60,6 +79,7 @@ final class CleanupState extends Equatable {
     CleanReport? report,
     Failure? failure,
   }) => CleanupState(
+    scope: scope,
     status: status ?? this.status,
     disk: disk ?? this.disk,
     items: items ?? this.items,
@@ -71,6 +91,7 @@ final class CleanupState extends Equatable {
 
   @override
   List<Object?> get props => [
+    scope,
     status,
     disk,
     items,

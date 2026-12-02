@@ -27,10 +27,15 @@ abstract final class CleanRuleModel {
     final paths = _strings(json['paths']);
     final excludes = _strings(json['excludes'] ?? const <Object?>[]);
     final closeApps = _strings(json['closeApps'] ?? const <Object?>[]);
+    final closeProcesses = _strings(
+      json['closeProcesses'] ?? const <Object?>[],
+    );
     final reasons = json['reasons'];
     if (id is! String || category == null || risk == null) return null;
     if (paths == null || paths.isEmpty || !paths.every(_isValid)) return null;
     if (excludes == null || closeApps == null) return null;
+    if (closeProcesses == null) return null;
+    if (!closeProcesses.every(_processName.hasMatch)) return null;
     if (reasons is! Map<String, Object?>) return null;
     return CleanRule(
       id: id,
@@ -39,12 +44,16 @@ abstract final class CleanRuleModel {
       paths: paths,
       excludes: excludes,
       closeApps: closeApps,
+      closeProcesses: closeProcesses,
       reasons: {
         for (final MapEntry(:key, :value) in reasons.entries)
           if (value is String) key: value,
       },
     );
   }
+
+  /// Plain names: they become a process search pattern.
+  static final _processName = RegExp(r'^[A-Za-z]+$');
 
   /// `~/a/b` at least two levels deep, no traversal, no `*` as first segment.
   static bool _isValid(String path) {

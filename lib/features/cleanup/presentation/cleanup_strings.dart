@@ -1,3 +1,4 @@
+import '../application/cleanup_state.dart';
 import '../domain/entities/clean_category.dart';
 import '../domain/entities/clean_report.dart';
 import '../../../core/utils/risk_level.dart';
@@ -8,15 +9,23 @@ abstract final class CleanupStrings {
   static const language = 'pt';
 
   // Home
-  static const homeTitle = 'Início';
+  static String homeTitle(CleanupScope scope) => switch (scope) {
+    CleanupScope.mac => 'Início',
+    CleanupScope.dev => 'Caches de desenvolvimento',
+  };
   static const diskTitle = 'Disco do Mac';
   static String diskUsage(String used, String total) =>
       '$used usados de $total';
   static String diskFree(String free) => '$free livres';
   static const readyTitle = 'Pronto para procurar espaço';
-  static const readyMessage =
+  static String readyMessage(CleanupScope scope) => switch (scope) {
+    CleanupScope.mac =>
       'Vamos analisar caches e registros da sua pasta Biblioteca. Nada é '
-      'removido nesta etapa.';
+          'removido nesta etapa.',
+    CleanupScope.dev =>
+      'Vamos analisar caches do Gradle, npm, CocoaPods, Android e Xcode. Nada '
+          'é removido nesta etapa.',
+  };
   static const scan = 'Escanear agora';
 
   // Scanning
@@ -37,7 +46,10 @@ abstract final class CleanupStrings {
   static const scanAgain = 'Escanear de novo';
   static const clean = 'Limpar';
   static const cleanSelected = 'Limpar selecionados';
-  static const cleanAllCaches = 'Limpar todos os caches';
+  static String cleanAllCaches(CleanupScope scope) => switch (scope) {
+    CleanupScope.mac => 'Limpar todos os caches',
+    CleanupScope.dev => 'Limpar todos os caches Dev',
+  };
   static const expand = 'Mostrar itens';
   static const collapse = 'Ocultar itens';
   static String items(int n) => n == 1 ? '1 item' : '$n itens';
@@ -56,11 +68,17 @@ abstract final class CleanupStrings {
 
   // Confirmation
   static String confirmTitle(String size) => 'Mover $size para a Lixeira?';
-  static const confirmAllTitle = 'Limpar todos os caches do Mac?';
+  static String confirmAllTitle(CleanupScope scope) => switch (scope) {
+    CleanupScope.mac => 'Limpar todos os caches do Mac?',
+    CleanupScope.dev => 'Limpar todos os caches Dev?',
+  };
   static String confirmMessage(int n, String size) =>
       '${items(n)}, $size no total. Você pode restaurar tudo pela Lixeira '
       'enquanto ela não for esvaziada.';
-  static const confirmAllNote = 'Caches de desenvolvimento não entram.';
+  static String confirmAllNote(CleanupScope scope) => switch (scope) {
+    CleanupScope.mac => 'Caches de desenvolvimento não entram.',
+    CleanupScope.dev => 'Builds, projetos e emuladores não entram.',
+  };
   static const confirm = 'Mover para a Lixeira';
 
   // Result
@@ -76,7 +94,8 @@ abstract final class CleanupStrings {
   static const skippedTitle = 'Não foi possível mover';
   static String skipReason(SkipReason reason) => switch (reason) {
     SkipReason.blocked => 'Bloqueado pela proteção',
-    SkipReason.appOpen => 'O app está aberto. Feche e tente de novo',
+    SkipReason.appOpen =>
+      'O app ou processo está aberto. Feche e tente de novo',
     SkipReason.failed => 'O macOS não permitiu mover',
   };
 

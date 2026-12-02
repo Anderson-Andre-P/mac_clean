@@ -126,6 +126,30 @@ void main() {
     );
 
     blocTest<CleanupBloc, CleanupState>(
+      'the Dev scope asks only for development caches and is kept',
+      setUp: () => when(() => scan(any())).thenAnswer(
+        (_) async => const Success(ScanResult(items: [], unreadable: [])),
+      ),
+      build: () => CleanupBloc(
+        scope: CleanupScope.dev,
+        scanDisk: scan,
+        cleanItems: clean,
+        getDiskSpace: getDisk,
+        openTrash: openTrash,
+      ),
+      act: (b) => b.add(const CleanupScanRequested()),
+      expect: () => const [
+        CleanupState(scope: CleanupScope.dev, status: CleanupStatus.scanning),
+        CleanupState(scope: CleanupScope.dev, status: CleanupStatus.review),
+      ],
+      verify: (_) {
+        final params =
+            verify(() => scan(captureAny())).captured.single as ScanParams;
+        expect(params.categories, {CleanCategory.devCaches});
+      },
+    );
+
+    blocTest<CleanupBloc, CleanupState>(
       'cancelling returns to idle',
       setUp: () => when(() => scan(any())).thenAnswer((call) async {
         final params = call.positionalArguments.single as ScanParams;

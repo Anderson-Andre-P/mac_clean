@@ -104,7 +104,7 @@ class _Footer extends StatelessWidget {
       trailing: [
         AppButton(
           key: CleanupKeys.cleanAll,
-          label: CleanupStrings.cleanAllCaches,
+          label: CleanupStrings.cleanAllCaches(state.scope),
           variant: AppButtonVariant.secondary,
           size: AppButtonSize.md,
           expanded: false,

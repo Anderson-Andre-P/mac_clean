@@ -31,6 +31,10 @@ class _FakeSystem implements SystemGateway {
       bundleIds.any(running.contains);
 
   @override
+  Future<bool> isProcessRunning(List<String> names) async =>
+      names.any(running.contains);
+
+  @override
   Future<DiskCapacity> diskSpace() async => (total: 100, free: 40);
 
   @override
@@ -45,6 +49,7 @@ CleanRule _rule({
   List<String> paths = const ['~/Library/Caches/*'],
   List<String> excludes = const [],
   List<String> closeApps = const [],
+  List<String> closeProcesses = const [],
 }) => CleanRule(
   id: 'rule',
   category: CleanCategory.appCaches,
@@ -53,6 +58,7 @@ CleanRule _rule({
   paths: paths,
   excludes: excludes,
   closeApps: closeApps,
+  closeProcesses: closeProcesses,
 );
 
 void main() {
@@ -230,6 +236,16 @@ void main() {
         itemAt('${root.path}/outside/f'),
       ]);
       expect(system.trashed, isEmpty);
+    });
+
+    test('leaves a cache in use by a background process', () async {
+      await write('${cache('a')}/f');
+      system.running.add('GradleDaemon');
+      final report = await repository([]).moveToTrash([
+        itemAt(cache('a'), _rule(closeProcesses: ['GradleDaemon'])),
+      ]);
+      expect(system.trashed, isEmpty);
+      expect(report.skipped.single.reason, SkipReason.appOpen);
     });
 
     test('leaves an app cache named after an open app', () async {

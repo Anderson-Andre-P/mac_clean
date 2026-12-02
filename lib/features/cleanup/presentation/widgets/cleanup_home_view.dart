@@ -27,7 +27,7 @@ class CleanupHomeView extends StatelessWidget {
     final disk = state.disk;
     return AppPage(
       header: [
-        const CleanupTitle(CleanupStrings.homeTitle),
+        CleanupTitle(CleanupStrings.homeTitle(state.scope)),
         if (disk != null) ...[
           _DiskCard(disk: disk),
           SizedBox(height: AppSpacing.xl),
@@ -54,7 +54,7 @@ class CleanupHomeView extends StatelessWidget {
                     ),
                     SizedBox(height: AppSpacing.sm),
                     Text(
-                      CleanupStrings.readyMessage,
+                      CleanupStrings.readyMessage(state.scope),
                       style: AppTypography.body.copyWith(
                         color: c.textSecondary,
                       ),

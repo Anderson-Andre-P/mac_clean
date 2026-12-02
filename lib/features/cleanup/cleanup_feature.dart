@@ -29,8 +29,9 @@ void registerCleanupFeature(GetIt sl) {
     ..registerLazySingleton(() => CleanItems(sl()))
     ..registerLazySingleton(() => GetDiskSpace(sl()))
     ..registerLazySingleton(() => OpenTrash(sl()))
-    ..registerFactory(
-      () => CleanupBloc(
+    ..registerFactoryParam<CleanupBloc, CleanupScope, void>(
+      (scope, _) => CleanupBloc(
+        scope: scope,
         scanDisk: sl(),
         cleanItems: sl(),
         getDiskSpace: sl(),

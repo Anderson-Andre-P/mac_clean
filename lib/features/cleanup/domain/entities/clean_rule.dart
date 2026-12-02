@@ -13,6 +13,7 @@ final class CleanRule extends Equatable {
     required this.paths,
     this.excludes = const [],
     this.closeApps = const [],
+    this.closeProcesses = const [],
   });
 
   final String id;
@@ -31,6 +32,9 @@ final class CleanRule extends Equatable {
   /// Bundle ids that must be closed before removing the items.
   final List<String> closeApps;
 
+  /// Background processes that must have ended, like the Gradle daemon.
+  final List<String> closeProcesses;
+
   @override
   List<Object?> get props => [
     id,
@@ -40,5 +44,6 @@ final class CleanRule extends Equatable {
     paths,
     excludes,
     closeApps,
+    closeProcesses,
   ];
 }

@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/result.dart';
 import '../../../core/usecase/usecase.dart';
-import '../domain/entities/clean_category.dart';
 import '../domain/repositories/cleanup_repository.dart';
 import '../domain/usecases/clean_items.dart';
 import '../domain/usecases/get_disk_space.dart';
@@ -22,7 +21,8 @@ class CleanupBloc extends Bloc<CleanupEvent, CleanupState> {
     required this._cleanItems,
     required this._getDiskSpace,
     required this._openTrash,
-  }) : super(const CleanupState()) {
+    CleanupScope scope = CleanupScope.mac,
+  }) : super(CleanupState(scope: scope)) {
     on<CleanupStarted>((event, emit) => _refreshDisk(emit));
     on<CleanupScanRequested>(_onScan);
     on<CleanupScanCancelled>((event, emit) => _cancellation?.cancel());
@@ -33,13 +33,6 @@ class CleanupBloc extends Bloc<CleanupEvent, CleanupState> {
     on<CleanupReviewReopened>(_onReviewReopened);
     on<CleanupClosed>(_onClosed);
   }
-
-  /// "All Mac caches": development caches have their own screen.
-  static const categories = {
-    CleanCategory.appCaches,
-    CleanCategory.browserCaches,
-    CleanCategory.logs,
-  };
 
   final ScanDisk _scanDisk;
   final CleanItems _cleanItems;
@@ -63,20 +56,27 @@ class CleanupBloc extends Bloc<CleanupEvent, CleanupState> {
   ) async {
     if (_isBusy) return;
     final cancellation = _cancellation = ScanCancellation();
-    emit(CleanupState(status: CleanupStatus.scanning, disk: state.disk));
+    emit(
+      CleanupState(
+        scope: state.scope,
+        status: CleanupStatus.scanning,
+        disk: state.disk,
+      ),
+    );
     final result = await _scanDisk(
       ScanParams(
-        categories: categories,
+        categories: state.scope.categories,
         cancellation: cancellation,
         onItem: (item) => emit(state.copyWith(items: [...state.items, item])),
       ),
     );
     switch (result) {
       case Success(:final value) when value.cancelled:
-        emit(CleanupState(disk: state.disk));
+        emit(CleanupState(scope: state.scope, disk: state.disk));
       case Success(:final value):
         emit(
           CleanupState(
+            scope: state.scope,
             status: CleanupStatus.review,
             disk: state.disk,
             items: [...value.items]
@@ -91,6 +91,7 @@ class CleanupBloc extends Bloc<CleanupEvent, CleanupState> {
       case ResultFailure(:final failure):
         emit(
           CleanupState(
+            scope: state.scope,
             status: CleanupStatus.failure,
             disk: state.disk,
             failure: failure,
@@ -166,7 +167,7 @@ class CleanupBloc extends Bloc<CleanupEvent, CleanupState> {
 
   void _onClosed(CleanupClosed event, Emitter<CleanupState> emit) {
     if (_isBusy) return;
-    emit(CleanupState(disk: state.disk));
+    emit(CleanupState(scope: state.scope, disk: state.disk));
   }
 
   @override

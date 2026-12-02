@@ -59,6 +59,131 @@
       "paths": ["~/Library/Caches/CocoaPods"]
     },
     {
+      "id": "gradle-caches",
+      "category": "devCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Dependências e saídas que o Gradle baixa ou gera de novo.",
+        "en": "Dependencies and outputs Gradle downloads or builds again."
+      },
+      "paths": [
+        "~/.gradle/caches/*"
+      ],
+      "excludes": [
+        "CACHEDIR.TAG",
+        "*.lock",
+        "*.properties"
+      ],
+      "closeApps": [
+        "com.google.android.studio"
+      ],
+      "closeProcesses": [
+        "GradleDaemon"
+      ]
+    },
+    {
+      "id": "gradle-daemon-logs",
+      "category": "devCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Registros do Gradle.",
+        "en": "Gradle logs."
+      },
+      "paths": [
+        "~/.gradle/daemon/*"
+      ],
+      "excludes": [
+        "CACHEDIR.TAG"
+      ],
+      "closeProcesses": [
+        "GradleDaemon"
+      ]
+    },
+    {
+      "id": "gradle-wrappers",
+      "category": "devCaches",
+      "risk": "amber",
+      "reasons": {
+        "pt": "Versão do Gradle. Se um projeto usar, ela é baixada de novo.",
+        "en": "Gradle version. Downloaded again if a project uses it."
+      },
+      "paths": [
+        "~/.gradle/wrapper/dists/*"
+      ],
+      "excludes": [
+        "CACHEDIR.TAG"
+      ],
+      "closeProcesses": [
+        "GradleDaemon",
+        "GradleWrapperMain"
+      ]
+    },
+    {
+      "id": "android-cache",
+      "category": "devCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Cache do SDK do Android, baixado de novo quando precisar.",
+        "en": "Android SDK cache, downloaded again when needed."
+      },
+      "paths": [
+        "~/.android/cache"
+      ],
+      "closeApps": [
+        "com.google.android.studio"
+      ]
+    },
+    {
+      "id": "xcode-index",
+      "category": "devCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Índices e módulos que o Xcode gera de novo.",
+        "en": "Indexes and modules Xcode builds again."
+      },
+      "paths": [
+        "~/Library/Developer/Xcode/DerivedData/*/Index.noindex",
+        "~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex"
+      ],
+      "closeApps": [
+        "com.apple.dt.Xcode"
+      ],
+      "closeProcesses": [
+        "xcodebuild"
+      ]
+    },
+    {
+      "id": "xcode-device-support",
+      "category": "devCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Símbolos de aparelhos, copiados de novo ao conectar.",
+        "en": "Device symbols, copied again when connected."
+      },
+      "paths": [
+        "~/Library/Developer/Xcode/iOS DeviceSupport/*"
+      ],
+      "closeApps": [
+        "com.apple.dt.Xcode"
+      ]
+    },
+    {
+      "id": "simulator-caches",
+      "category": "devCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Cache dos simuladores. Os simuladores e seus dados ficam.",
+        "en": "Simulator cache. Simulators and their data stay."
+      },
+      "paths": [
+        "~/Library/Developer/CoreSimulator/Caches/*"
+      ],
+      "closeApps": [
+        "com.apple.dt.Xcode",
+        "com.apple.iphonesimulator"
+      ]
+    },
+    {
       "id": "app-caches",
       "category": "appCaches",
       "risk": "green",
@@ -67,7 +192,7 @@
         "en": "Files the app recreates when it opens."
       },
       "paths": ["~/Library/Caches/*"],
-      "excludes": ["com.apple.*", "Google", "Firefox", "CocoaPods", "Homebrew", "Yarn", "pip", "JetBrains", "ms-playwright*", "CloudKit", "com.macclean.*"]
+      "excludes": ["com.apple.*", "GeoServices", "FamilyCircle", "Google", "Firefox", "CocoaPods", "Homebrew", "Yarn", "pip", "JetBrains", "ms-playwright*", "CloudKit", "com.macclean.*"]
     },
     {
       "id": "logs",

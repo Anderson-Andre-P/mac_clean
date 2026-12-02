@@ -34,6 +34,10 @@ class CleanupCategoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = state.itemsIn(category);
+    final safe = [
+      for (final item in items)
+        if (item.isPreselected) item,
+    ];
     return _Row(
       leading: AppCheckbox(
         key: CleanupKeys.check(category),
@@ -45,10 +49,7 @@ class CleanupCategoryRow extends StatelessWidget {
       subtitle: CleanupStrings.items(items.length),
       size: CleanupState.bytesOf(items),
       cleanKey: CleanupKeys.cleanCategory(category),
-      onClean: () => confirmCleanup(context, [
-        for (final item in items)
-          if (item.isPreselected) item,
-      ]),
+      onClean: safe.isEmpty ? null : () => confirmCleanup(context, safe),
       trailing: IconButton(
         key: CleanupKeys.expand(category),
         tooltip: expanded ? CleanupStrings.collapse : CleanupStrings.expand,

@@ -89,7 +89,11 @@ final class CleanupRepositoryImpl implements CleanupRepository {
     for (final item in items) {
       final reason = item.rule.risk == RiskLevel.red
           ? SkipReason.blocked
-          : await _trash.move(item.path, owners: _ownersOf(item));
+          : await _trash.move(
+              item.path,
+              owners: _ownersOf(item),
+              processes: item.rule.closeProcesses,
+            );
       if (reason == null) {
         moved.add(item);
       } else {
