@@ -116,4 +116,28 @@ void main() {
       expect(bloc.state.entries, isEmpty);
     },
   );
+
+  blocTest<SpaceMapBloc, SpaceMapState>(
+    'stopping keeps what was measured',
+    setUp: () =>
+        when(() => repository.measure(b, any())).thenAnswer((call) async {
+          final stop = call.positionalArguments.last as bool Function();
+          while (!stop()) {
+            await Future<void>.delayed(Duration.zero);
+          }
+          return b;
+        }),
+    build: build,
+    act: (bloc) async {
+      bloc.add(const SpaceMapOpened());
+      await settle();
+      bloc.add(const SpaceMapCancelled());
+      await settle();
+    },
+    verify: (bloc) {
+      expect(bloc.state.status, SpaceMapStatus.ready);
+      expect(bloc.state.measuredCount, 1);
+      expect(bloc.state.entries, hasLength(2));
+    },
+  );
 }

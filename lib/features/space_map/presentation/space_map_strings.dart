@@ -5,7 +5,13 @@ abstract final class SpaceMapStrings {
       'Veja o que ocupa sua pasta. Esta tela só mostra; nada é removido aqui.';
   static const start = 'Analisar';
   static const back = 'Voltar';
-  static const measuring = 'Calculando…';
+  static const measuringTitle = 'Mapeamento em andamento';
+  static const measuringMessage =
+      'Medindo o tamanho de cada pasta. Nada é removido.';
+  static String progress(int done, int total) =>
+      '$done de $total itens medidos';
+  static const stop = 'Parar e ver o que já foi medido';
+  static const notMeasured = 'Não medido';
   static const partial = 'Parcial';
   static const home = 'Sua pasta';
   static const emptyTitle = 'Pasta vazia';

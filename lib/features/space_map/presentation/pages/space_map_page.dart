@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/app_progress_bar.dart';
 import '../../../../core/widgets/app_state_views.dart';
+import '../../../../core/widgets/dialogs/app_progress_dialog.dart';
 import '../../application/space_map_bloc.dart';
 import '../../domain/entities/space_entry.dart';
 import '../space_map_keys.dart';
@@ -22,21 +23,42 @@ class SpaceMapPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: BlocBuilder<SpaceMapBloc, SpaceMapState>(
-      builder: (context, state) => AppPage(
-        header: [
-          Text(
-            SpaceMapStrings.title,
-            style: AppTypography.display.copyWith(
-              color: context.colors.textPrimary,
+      builder: (context, state) => AppProgressDialog(
+        progress: state.status == SpaceMapStatus.measuring
+            ? AppProgress(
+                title: SpaceMapStrings.measuringTitle,
+                message: SpaceMapStrings.measuringMessage,
+                detail: state.entries.isEmpty
+                    ? null
+                    : SpaceMapStrings.progress(
+                        state.measuredCount,
+                        state.entries.length,
+                      ),
+                value: state.entries.isEmpty
+                    ? null
+                    : state.measuredCount / state.entries.length,
+                cancelLabel: SpaceMapStrings.stop,
+                cancelKey: SpaceMapKeys.stop,
+                onCancel: () =>
+                    context.read<SpaceMapBloc>().add(const SpaceMapCancelled()),
+              )
+            : null,
+        child: AppPage(
+          header: [
+            Text(
+              SpaceMapStrings.title,
+              style: AppTypography.display.copyWith(
+                color: context.colors.textPrimary,
+              ),
             ),
+            ..._header(context, state),
+            SizedBox(height: AppSpacing.lg),
+          ],
+          itemCount: state.entries.length,
+          itemBuilder: (context, i) => _EntryRow(
+            entry: state.entries[i],
+            largest: state.entries.first.sizeBytes ?? 0,
           ),
-          ..._header(context, state),
-          SizedBox(height: AppSpacing.lg),
-        ],
-        itemCount: state.entries.length,
-        itemBuilder: (context, i) => _EntryRow(
-          entry: state.entries[i],
-          largest: state.entries.first.sizeBytes ?? 0,
         ),
       ),
     ),
@@ -72,8 +94,6 @@ class SpaceMapPage extends StatelessWidget {
                         .map((p) => p.split('/').last)
                         .join(' › '),
               formatBytes(state.totalBytes),
-              if (state.status == SpaceMapStatus.measuring)
-                SpaceMapStrings.measuring,
             ].join(' · '),
             style: body,
           ),
@@ -141,21 +161,34 @@ class _EntryRow extends StatelessWidget {
         ],
       ),
       trailing: [
-        if (entry.partial) const AppBadge(label: SpaceMapStrings.partial),
-        Text(
-          size == null ? SpaceMapStrings.measuring : formatBytes(size),
-          style: AppTypography.label.copyWith(color: c.textPrimary),
+        AppRowColumn(
+          width: AppSizes.columnBadge,
+          child: entry.partial
+              ? const AppBadge(label: SpaceMapStrings.partial)
+              : null,
         ),
-        if (entry.isFolder)
-          AppButton(
-            key: SpaceMapKeys.open(entry.path),
-            label: SpaceMapStrings.open,
-            variant: AppButtonVariant.secondary,
-            size: AppButtonSize.sm,
-            expanded: false,
-            onPressed: () =>
-                context.read<SpaceMapBloc>().add(SpaceMapOpened(entry.path)),
+        AppRowColumn(
+          width: AppSizes.columnSize,
+          child: Text(
+            size == null ? SpaceMapStrings.notMeasured : formatBytes(size),
+            style: AppTypography.label.copyWith(color: c.textPrimary),
           ),
+        ),
+        AppRowColumn(
+          width: AppSizes.columnAction,
+          child: !entry.isFolder
+              ? null
+              : AppButton(
+                  key: SpaceMapKeys.open(entry.path),
+                  label: SpaceMapStrings.open,
+                  variant: AppButtonVariant.secondary,
+                  size: AppButtonSize.sm,
+                  expanded: false,
+                  onPressed: () => context.read<SpaceMapBloc>().add(
+                    SpaceMapOpened(entry.path),
+                  ),
+                ),
+        ),
       ],
     );
   }

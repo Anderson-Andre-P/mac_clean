@@ -29,6 +29,11 @@ final class SpaceMapClosed extends SpaceMapEvent {
   const SpaceMapClosed();
 }
 
+/// Stops measuring and shows what is known so far.
+final class SpaceMapCancelled extends SpaceMapEvent {
+  const SpaceMapCancelled();
+}
+
 enum SpaceMapStatus { idle, measuring, ready, failure }
 
 final class SpaceMapState extends Equatable {
@@ -48,6 +53,8 @@ final class SpaceMapState extends Equatable {
   final List<SpaceEntry> entries;
   final Failure? failure;
 
+  int get measuredCount => entries.where((e) => e.sizeBytes != null).length;
+
   int get totalBytes => entries.fold(0, (sum, e) => sum + (e.sizeBytes ?? 0));
 
   @override
@@ -59,6 +66,7 @@ class SpaceMapBloc extends Bloc<SpaceMapEvent, SpaceMapState> {
   SpaceMapBloc({required this._list, required this._measure})
     : super(const SpaceMapState()) {
     on<SpaceMapOpened>((event, emit) => _open(event.folder, emit));
+    on<SpaceMapCancelled>(_onCancelled);
     on<SpaceMapClosed>((event, emit) async {
       if (state.trail.length < 2) return;
       await _open(state.trail[state.trail.length - 2], emit);
@@ -70,6 +78,20 @@ class SpaceMapBloc extends Bloc<SpaceMapEvent, SpaceMapState> {
 
   /// Only the newest folder keeps measuring.
   int _opening = 0;
+
+  void _onCancelled(SpaceMapCancelled event, Emitter<SpaceMapState> emit) {
+    if (state.status != SpaceMapStatus.measuring) return;
+    _opening++;
+    emit(
+      state.entries.isEmpty
+          ? const SpaceMapState()
+          : SpaceMapState(
+              status: SpaceMapStatus.ready,
+              trail: state.trail,
+              entries: state.entries,
+            ),
+    );
+  }
 
   Future<void> _open(String? folder, Emitter<SpaceMapState> emit) async {
     final opening = ++_opening;

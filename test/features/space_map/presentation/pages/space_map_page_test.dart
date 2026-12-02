@@ -70,6 +70,20 @@ void main() {
     });
   }
 
+  testWidgets('a dialog shows the progress and can be stopped', (t) async {
+    await pump(
+      t,
+      const SpaceMapState(
+        status: SpaceMapStatus.measuring,
+        trail: ['/h'],
+        entries: entries,
+      ),
+    );
+    expect(find.text(SpaceMapStrings.progress(1, 2)), findsOneWidget);
+    await t.tap(find.byKey(SpaceMapKeys.stop));
+    verify(() => bloc.add(const SpaceMapCancelled())).called(1);
+  });
+
   testWidgets('starts, opens a folder and goes back', (t) async {
     await pump(t, const SpaceMapState());
     await t.tap(find.byKey(SpaceMapKeys.start));
