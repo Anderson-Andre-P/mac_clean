@@ -16,6 +16,15 @@ abstract final class AppScreen {
   static const Size designSize = Size(360, 690);
 }
 
+/// Window and content widths where the layout changes.
+abstract final class AppBreakpoints {
+  /// Windows narrower than this show the sidebar as icons only.
+  static const double rail = 900;
+
+  /// Content narrower than this stacks its trailing actions.
+  static const double stacked = 620;
+}
+
 /// Spacing scale: base 4, named by size (not by number) so a step can be
 /// tuned without renaming. Screen margin = [xl]; between cards = [md];
 /// between sections = [x3l].
@@ -202,8 +211,12 @@ abstract final class AppSizes {
   static double get sheetHandleWidth => 36.w;
   static double get sheetHandleHeight => 4.h;
 
-  /// Width of the window's sidebar.
+  /// Width of the window's sidebar, and of its icon-only form.
   static double get sidebar => 232.w;
+  static double get sidebarRail => 76.w;
+
+  /// Widest the content of a page gets on a large window.
+  static double get pageMaxWidth => 1120.w;
   static double get pill => 26.h;
   static double get listTileMin => 56.h;
   static double get modalMaxWidth => 340.w;
