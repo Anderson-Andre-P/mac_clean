@@ -34,6 +34,9 @@ abstract interface class SystemGateway {
   /// Shows [path] selected in Finder.
   Future<void> revealInFinder(String path);
 
+  /// Previews [path] without opening it.
+  Future<void> quickLook(String path);
+
   /// A folder chosen in the macOS picker; `null` when cancelled.
   Future<String?> pickFolder();
 
@@ -153,6 +156,9 @@ final class MethodChannelSystemGateway implements SystemGateway {
   @override
   Future<void> revealInFinder(String path) =>
       _invoke<void>('revealInFinder', path);
+
+  @override
+  Future<void> quickLook(String path) => _invoke<void>('quickLook', path);
 
   @override
   Future<String?> pickFolder() => _invoke<String>('pickFolder');

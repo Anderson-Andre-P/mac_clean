@@ -6,5 +6,7 @@ abstract final class StorageKeys {
   static const welcomed = 'welcomed';
   static const idleDays = 'idle_days';
   static const largeMegabytes = 'large_megabytes';
+  static const oldDownloadDays = 'old_download_days';
+  static const disabledCategories = 'disabled_categories';
   static const devMode = 'dev_mode';
 }

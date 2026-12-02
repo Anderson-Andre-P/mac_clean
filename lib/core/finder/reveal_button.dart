@@ -18,3 +18,17 @@ class RevealButton extends StatelessWidget {
     onPressed: () => context.read<FinderBloc>().add(FinderRevealed(path)),
   );
 }
+
+/// Opens Quick Look on [path].
+class PreviewButton extends StatelessWidget {
+  const PreviewButton(this.path, {super.key});
+
+  final String path;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: FolderStrings.preview,
+    icon: Icon(Icons.visibility_outlined, color: context.colors.textSecondary),
+    onPressed: () => context.read<FinderBloc>().add(FinderPreviewed(path)),
+  );
+}

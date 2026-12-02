@@ -4,9 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../error/app_exception.dart';
 import '../system/system_gateway.dart';
 
-/// Shows [path] selected in Finder.
-final class FinderRevealed extends Equatable {
-  const FinderRevealed(this.path);
+sealed class FinderEvent extends Equatable {
+  const FinderEvent(this.path);
 
   final String path;
 
@@ -14,17 +13,34 @@ final class FinderRevealed extends Equatable {
   List<Object?> get props => [path];
 }
 
-/// Opens Finder; the state only counts how many times it could not.
-class FinderBloc extends Bloc<FinderRevealed, int> {
+/// Shows [path] selected in Finder.
+final class FinderRevealed extends FinderEvent {
+  const FinderRevealed(super.path);
+}
+
+/// Opens Quick Look on [path] (RF17).
+final class FinderPreviewed extends FinderEvent {
+  const FinderPreviewed(super.path);
+}
+
+/// Looks at files; the state only counts how many times it could not.
+class FinderBloc extends Bloc<FinderEvent, int> {
   FinderBloc(this._system) : super(0) {
-    on<FinderRevealed>((event, emit) async {
-      try {
-        await _system.revealInFinder(event.path);
-      } on AppException {
-        emit(state + 1);
-      }
-    });
+    on<FinderRevealed>(
+      (event, emit) => _try(() => _system.revealInFinder(event.path), emit),
+    );
+    on<FinderPreviewed>(
+      (event, emit) => _try(() => _system.quickLook(event.path), emit),
+    );
   }
 
   final SystemGateway _system;
+
+  Future<void> _try(Future<void> Function() action, Emitter<int> emit) async {
+    try {
+      await action();
+    } on AppException {
+      emit(state + 1);
+    }
+  }
 }

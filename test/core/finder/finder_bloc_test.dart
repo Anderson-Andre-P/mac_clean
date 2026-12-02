@@ -30,4 +30,13 @@ void main() {
     act: (b) => b.add(const FinderRevealed('/a')),
     expect: () => [1],
   );
+
+  blocTest<FinderBloc, int>(
+    'previews the path',
+    setUp: () => when(() => system.quickLook(any())).thenAnswer((_) async {}),
+    build: () => FinderBloc(system),
+    act: (b) => b.add(const FinderPreviewed('/a')),
+    expect: () => isEmpty,
+    verify: (_) => verify(() => system.quickLook('/a')).called(1),
+  );
 }

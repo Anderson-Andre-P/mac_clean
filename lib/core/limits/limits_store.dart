@@ -7,6 +7,8 @@ class LimitsStore {
 
   static const idleOptions = [15, 30, 60, 90];
   static const largeOptions = [100, 250, 500, 1000];
+  static const downloadOptions = [30, 90, 180, 365];
+  static const _defaultDownload = 90;
   static const _defaultIdle = 30;
   static const _defaultLarge = 500;
 
@@ -18,6 +20,13 @@ class LimitsStore {
   /// Size from which a file is large.
   int get largeMegabytes =>
       _read(StorageKeys.largeMegabytes, largeOptions, _defaultLarge);
+
+  /// Days after which a download is old.
+  int get oldDownloadDays =>
+      _read(StorageKeys.oldDownloadDays, downloadOptions, _defaultDownload);
+
+  Future<void> setOldDownloadDays(int days) =>
+      _prefs.setString(StorageKeys.oldDownloadDays, '$days');
 
   Future<void> setIdleDays(int days) =>
       _prefs.setString(StorageKeys.idleDays, '$days');

@@ -35,10 +35,18 @@ void main() {
     build: () => LimitsBloc(LimitsStore(prefs)),
     act: (b) => b
       ..add(const IdleDaysChanged(60))
-      ..add(const LargeFileChanged(100)),
+      ..add(const LargeFileChanged(100))
+      ..add(const OldDownloadChanged(180)),
     wait: const Duration(milliseconds: 10),
     verify: (b) {
-      expect(b.state, const LimitsState(idleDays: 60, largeMegabytes: 100));
+      expect(
+        b.state,
+        const LimitsState(
+          idleDays: 60,
+          largeMegabytes: 100,
+          oldDownloadDays: 180,
+        ),
+      );
       expect(LimitsStore(prefs).idleDays, 60);
     },
   );

@@ -40,6 +40,9 @@ class _FakeSystem implements SystemGateway {
   Future<void> revealInFinder(String path) async {}
 
   @override
+  Future<void> quickLook(String path) async {}
+
+  @override
   Future<String?> pickFolder() async => null;
 
   @override
