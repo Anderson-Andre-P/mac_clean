@@ -4,8 +4,13 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
   # The release runs the same checks.
   workflow_call:
+
+concurrency:
+  group: ${{ github.workflow }}-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -32,3 +37,10 @@ jobs:
         run: bash scripts/build.sh
       - name: Package
         run: bash scripts/dmg.sh
+      - name: Make the .dmg available
+        uses: actions/upload-artifact@v4
+        with:
+          name: MacClean-${{ github.run_number }}
+          path: build/dist/*
+          if-no-files-found: error
+          retention-days: 14
