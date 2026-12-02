@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_badge.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/app_progress_bar.dart';
+import '../../../../core/widgets/app_search_field.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../../core/widgets/dialogs/app_progress_dialog.dart';
 import '../../application/space_map_bloc.dart';
@@ -55,9 +56,9 @@ class SpaceMapPage extends StatelessWidget {
             ..._header(context, state),
             SizedBox(height: AppSpacing.lg),
           ],
-          itemCount: state.entries.length,
+          itemCount: state.visibleEntries.length,
           itemBuilder: (context, i) => _EntryRow(
-            entry: state.entries[i],
+            entry: state.visibleEntries[i],
             largest: state.entries.first.sizeBytes ?? 0,
           ),
         ),
@@ -110,6 +111,19 @@ class SpaceMapPage extends StatelessWidget {
               ),
           ],
         ),
+      if (state.status == SpaceMapStatus.ready && state.entries.isNotEmpty) ...[
+        SizedBox(height: AppSpacing.md),
+        AppSearchField(
+          key: ValueKey(state.trail.last),
+          hint: SpaceMapStrings.search,
+          initialText: state.query,
+          onChanged: (text) => bloc.add(SpaceMapQueryChanged(text)),
+        ),
+        if (state.visibleEntries.isEmpty) ...[
+          SizedBox(height: AppSpacing.md),
+          Text(SpaceMapStrings.noMatch, style: body),
+        ],
+      ],
       if (state.status == SpaceMapStatus.failure)
         Text(
           '${SpaceMapStrings.failureTitle}. ${state.failure?.message ?? ''}',

@@ -17,8 +17,7 @@ import '../../../../helpers/pump_app.dart';
 class MockSpaceMapBloc extends MockBloc<SpaceMapEvent, SpaceMapState>
     implements SpaceMapBloc {}
 
-class MockFinderBloc extends MockBloc<FinderRevealed, int>
-    implements FinderBloc {}
+class MockFinderBloc extends MockBloc<FinderEvent, int> implements FinderBloc {}
 
 void main() {
   const entries = [

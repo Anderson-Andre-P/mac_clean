@@ -3,6 +3,8 @@ abstract final class SpaceMapStrings {
   static const title = 'Mapa de espaço';
   static const hint =
       'Veja o que ocupa sua pasta. Esta tela só mostra; nada é removido aqui.';
+  static const search = 'Buscar por nome ou extensão nesta pasta';
+  static const noMatch = 'Nada com esse nome nesta pasta.';
   static const start = 'Analisar';
   static const back = 'Voltar';
   static const measuringTitle = 'Mapeamento em andamento';

@@ -140,4 +140,19 @@ void main() {
       expect(bloc.state.entries, hasLength(2));
     },
   );
+
+  blocTest<SpaceMapBloc, SpaceMapState>(
+    'searches by name, and a new folder clears it',
+    build: build,
+    act: (bloc) async {
+      bloc.add(const SpaceMapOpened());
+      await settle();
+      bloc.add(const SpaceMapQueryChanged('B'));
+      await settle();
+      expect(bloc.state.visibleEntries.map((e) => e.path), ['/h/b']);
+      bloc.add(const SpaceMapOpened('/h/b'));
+      await settle();
+    },
+    verify: (bloc) => expect(bloc.state.query, isEmpty),
+  );
 }

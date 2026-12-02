@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failure.dart';
 import '../../../core/error/result.dart';
+import '../../../core/utils/search.dart';
 import '../domain/entities/space_entry.dart';
 import '../domain/usecases/list_space.dart';
 import '../domain/usecases/measure_space.dart';
@@ -34,6 +35,16 @@ final class SpaceMapCancelled extends SpaceMapEvent {
   const SpaceMapCancelled();
 }
 
+/// Shows only entries whose name matches, extension included.
+final class SpaceMapQueryChanged extends SpaceMapEvent {
+  const SpaceMapQueryChanged(this.query);
+
+  final String query;
+
+  @override
+  List<Object?> get props => [query];
+}
+
 enum SpaceMapStatus { idle, measuring, ready, failure }
 
 final class SpaceMapState extends Equatable {
@@ -42,6 +53,7 @@ final class SpaceMapState extends Equatable {
     this.trail = const [],
     this.entries = const [],
     this.failure,
+    this.query = '',
   });
 
   final SpaceMapStatus status;
@@ -52,13 +64,22 @@ final class SpaceMapState extends Equatable {
   /// Measured ones first, largest first.
   final List<SpaceEntry> entries;
   final Failure? failure;
+  final String query;
+
+  List<SpaceEntry> get visibleEntries {
+    final wanted = normalizeForSearch(query);
+    return [
+      for (final entry in entries)
+        if (normalizeForSearch(entry.name).contains(wanted)) entry,
+    ];
+  }
 
   int get measuredCount => entries.where((e) => e.sizeBytes != null).length;
 
   int get totalBytes => entries.fold(0, (sum, e) => sum + (e.sizeBytes ?? 0));
 
   @override
-  List<Object?> get props => [status, trail, entries, failure];
+  List<Object?> get props => [status, trail, entries, failure, query];
 }
 
 /// Where the space goes. Read-only: it never removes anything.
@@ -67,6 +88,18 @@ class SpaceMapBloc extends Bloc<SpaceMapEvent, SpaceMapState> {
     : super(const SpaceMapState()) {
     on<SpaceMapOpened>((event, emit) => _open(event.folder, emit));
     on<SpaceMapCancelled>(_onCancelled);
+    // Each folder starts without a query.
+    on<SpaceMapQueryChanged>(
+      (event, emit) => emit(
+        SpaceMapState(
+          status: state.status,
+          trail: state.trail,
+          entries: state.entries,
+          failure: state.failure,
+          query: event.query,
+        ),
+      ),
+    );
     on<SpaceMapClosed>((event, emit) async {
       if (state.trail.length < 2) return;
       await _open(state.trail[state.trail.length - 2], emit);
