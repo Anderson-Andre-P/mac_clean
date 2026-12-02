@@ -6,9 +6,12 @@
 
 // The application's name. By default this is also the title of the Flutter window.
 PRODUCT_NAME = Mac Clean
+// The debug app sits beside the installed one without sharing its settings.
+PRODUCT_NAME[config=Debug] = Mac Clean Dev
 
 // The application's bundle identifier
 PRODUCT_BUNDLE_IDENTIFIER = com.macclean.app
+PRODUCT_BUNDLE_IDENTIFIER[config=Debug] = com.macclean.app.dev
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Mac Clean contributors. MIT License.
