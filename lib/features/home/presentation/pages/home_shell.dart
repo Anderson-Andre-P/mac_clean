@@ -1,5 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/dev_mode/dev_mode_bloc.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -18,15 +20,20 @@ class HomeShell extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onSelected;
 
+  static const _devIndex = 2;
+
+  /// In the order of the router's branches.
   static const _sections = [
     (Icons.cleaning_services_outlined, HomeStrings.cleanup),
     (Icons.apps, HomeStrings.apps),
+    (Icons.code, HomeStrings.dev),
     (Icons.settings_outlined, HomeStrings.settings),
   ];
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final devMode = context.select<DevModeBloc, bool>((b) => b.state.enabled);
     final rail = MediaQuery.sizeOf(context).width < AppBreakpoints.rail;
     return Scaffold(
       body: Row(
@@ -59,13 +66,14 @@ class HomeShell extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.x2l),
                 for (final (i, (icon, label)) in _sections.indexed)
-                  _NavItem(
-                    icon: icon,
-                    label: label,
-                    rail: rail,
-                    selected: i == currentIndex,
-                    onTap: () => onSelected(i),
-                  ),
+                  if (i != _devIndex || devMode)
+                    _NavItem(
+                      icon: icon,
+                      label: label,
+                      rail: rail,
+                      selected: i == currentIndex,
+                      onTap: () => onSelected(i),
+                    ),
               ],
             ),
           ),

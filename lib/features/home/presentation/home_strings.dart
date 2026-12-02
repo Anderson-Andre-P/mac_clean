@@ -3,5 +3,6 @@ abstract final class HomeStrings {
   static const appName = 'Mac Clean';
   static const cleanup = 'Limpeza';
   static const apps = 'Aplicativos';
+  static const dev = 'Dev';
   static const settings = 'Configurações';
 }

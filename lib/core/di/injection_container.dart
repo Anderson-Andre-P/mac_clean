@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/apps/apps_feature.dart';
 import '../../features/cleanup/cleanup_feature.dart';
+import '../dev_mode/dev_mode_bloc.dart';
 import '../logging/app_logger.dart';
 import '../logging/debug_app_logger.dart';
 import '../storage/prefs/preferences_storage.dart';
@@ -27,6 +28,7 @@ Future<void> setupDependencies() async {
     ..registerSingleton<AppLogger>(const DebugAppLogger())
     ..registerSingleton<PreferencesStorage>(SharedPreferencesStorage(prefs))
     ..registerLazySingleton(() => ThemeModeBloc(sl()))
+    ..registerLazySingleton(() => DevModeBloc(sl()))
     // Without a trustworthy HOME the guard refuses every path.
     ..registerSingleton(PathGuard(home: Platform.environment['HOME'] ?? ''))
     ..registerSingleton(const DiskScanner())

@@ -4,7 +4,9 @@ import 'package:mac_clean/app/navigation/app_router.dart';
 import 'package:mac_clean/core/constants/keys/storage_keys.dart';
 import 'package:mac_clean/core/di/injection_container.dart';
 import 'package:mac_clean/core/theme/app_tokens.dart';
+import 'package:mac_clean/core/widgets/app_switch.dart';
 import 'package:mac_clean/features/apps/presentation/apps_strings.dart';
+import 'package:mac_clean/features/cleanup/application/cleanup_state.dart';
 import 'package:mac_clean/features/cleanup/presentation/cleanup_strings.dart';
 import 'package:mac_clean/features/cleanup/presentation/pages/cleanup_page.dart';
 import 'package:mac_clean/features/home/presentation/home_strings.dart';
@@ -71,6 +73,20 @@ void main() {
     await t.tap(find.text(HomeStrings.apps));
     await t.pumpAndSettle();
     expect(find.text(AppsStrings.emptyTitle), findsOneWidget);
+  });
+
+  testWidgets('turning Dev Mode on shows the Dev section', (t) async {
+    await _start(t);
+    expect(find.text(HomeStrings.dev), findsNothing);
+    await _openSettings(t);
+    await t.tap(find.byType(AppSwitch));
+    await t.pumpAndSettle();
+    await t.tap(find.text(HomeStrings.dev));
+    await t.pumpAndSettle();
+    expect(
+      find.text(CleanupStrings.homeTitle(CleanupScope.dev)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('settings shows the version and switches the theme', (t) async {

@@ -26,7 +26,9 @@ abstract final class AppRouter {
               GoRoute(
                 path: AppRoutes.home,
                 builder: (context, state) => BlocProvider(
-                  create: (_) => sl<CleanupBloc>()..add(const CleanupStarted()),
+                  create: (_) =>
+                      sl<CleanupBloc>(param1: CleanupScope.mac)
+                        ..add(const CleanupStarted()),
                   child: const CleanupPage(),
                 ),
               ),
@@ -39,6 +41,19 @@ abstract final class AppRouter {
                 builder: (context, state) => BlocProvider(
                   create: (_) => sl<AppsBloc>()..add(const AppsStarted()),
                   child: const AppsPage(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.dev,
+                builder: (context, state) => BlocProvider(
+                  create: (_) =>
+                      sl<CleanupBloc>(param1: CleanupScope.dev)
+                        ..add(const CleanupStarted()),
+                  child: const CleanupPage(),
                 ),
               ),
             ],

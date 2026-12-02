@@ -3,6 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/dev_mode/dev_mode_bloc.dart';
 import '../core/di/injection_container.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/mode/theme_mode_bloc.dart';
@@ -17,8 +18,11 @@ class App extends StatelessWidget {
   final GoRouter router;
 
   @override
-  Widget build(BuildContext context) => BlocProvider<ThemeModeBloc>.value(
-    value: sl<ThemeModeBloc>(),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider<ThemeModeBloc>.value(value: sl<ThemeModeBloc>()),
+      BlocProvider<DevModeBloc>.value(value: sl<DevModeBloc>()),
+    ],
     // The design frame is the window itself, so tokens keep the design-system
     // numbers at any size: a desktop window shows more, not bigger, content.
     child: ScreenUtilPlusInit(
