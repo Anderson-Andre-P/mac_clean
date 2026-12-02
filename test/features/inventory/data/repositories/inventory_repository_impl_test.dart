@@ -22,12 +22,15 @@ void main() {
   late MockSystemGateway system;
   late List<String> trashed;
   late List<String> protected;
+  var idleDays = 30;
+  const big = 2000;
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('mac_clean_inv');
     home = '${await root.resolveSymbolicLinks()}/home';
     await Directory('$home/Projects').create(recursive: true);
     trashed = [];
+    idleDays = 30;
     protected = [];
     system = MockSystemGateway();
     // Records instead of removing (RNF21).
@@ -60,6 +63,8 @@ void main() {
       scanner: scanner,
       trash: SafeTrash(guard: guard, scanner: scanner, system: system),
       git: const GitProbe(),
+      idleDays: () => idleDays,
+      largeFileBytes: () => big,
       projectFolders: () => ['$home/Projects'],
       now: () => now ?? DateTime.now(),
     );
@@ -132,6 +137,17 @@ void main() {
         now: DateTime.now().add(const Duration(days: 40)),
       );
       expect(idle['$app/build']!.risk, RiskLevel.green);
+    });
+
+    test('the idle limit is the chosen one', () async {
+      await write('$home/$app/pubspec.yaml');
+      await write('$home/$app/build/out');
+      idleDays = 60;
+      final found = await search(
+        InventoryKind.projects,
+        now: DateTime.now().add(const Duration(days: 40)),
+      );
+      expect(found['$app/build']!.risk, RiskLevel.amber);
     });
 
     test('a build folder with source control or keys is red', () async {
@@ -234,7 +250,6 @@ void main() {
     });
 
     test('large files leave out the Library, bundles and protected', () async {
-      const big = InventoryRepositoryImpl.largeFileBytes;
       for (final path in [
         'Movies/film.mov',
         'Library/x/cache.bin',

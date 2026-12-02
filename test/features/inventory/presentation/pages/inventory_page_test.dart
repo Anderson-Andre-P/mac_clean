@@ -7,6 +7,8 @@ import 'package:mac_clean/core/folders/folders_bloc.dart';
 import 'package:mac_clean/core/utils/risk_level.dart';
 import 'package:mac_clean/core/utils/skip_reason.dart';
 import 'package:mac_clean/core/widgets/app_button.dart';
+import 'package:mac_clean/core/finder/finder_bloc.dart';
+import 'package:mac_clean/core/finder/reveal_button.dart';
 import 'package:mac_clean/features/inventory/application/inventory_bloc.dart';
 import 'package:mac_clean/features/inventory/domain/entities/inventory_item.dart';
 import 'package:mac_clean/features/inventory/domain/entities/inventory_kind.dart';
@@ -33,16 +35,21 @@ InventoryItem _item(String path, RiskLevel risk) => InventoryItem(
   modified: DateTime(2026, 3, 4),
 );
 
+class MockFinderBloc extends MockBloc<FinderRevealed, int>
+    implements FinderBloc {}
+
 void main() {
   final green = _item('/Users/ana/Projects/app/build', RiskLevel.green);
   final red = _item('/Users/ana/Projects/other/build', RiskLevel.red);
   late MockInventoryBloc bloc;
   late MockFoldersBloc folders;
+  late MockFinderBloc finder;
 
   setUpAll(() => registerFallbackValue(const InventorySearchRequested()));
   setUp(() {
     bloc = MockInventoryBloc();
     folders = MockFoldersBloc();
+    finder = MockFinderBloc();
   });
 
   Future<void> pump(
@@ -69,6 +76,7 @@ void main() {
         providers: [
           BlocProvider<InventoryBloc>.value(value: bloc),
           BlocProvider<FoldersBloc>.value(value: folders),
+          BlocProvider<FinderBloc>.value(value: finder),
         ],
         child: const InventoryPage(),
       ),
@@ -100,6 +108,12 @@ void main() {
     await t.tap(find.text(InventoryStrings.move).last);
     await t.pumpAndSettle();
     verify(() => bloc.add(InventoryItemConfirmed(green))).called(1);
+  });
+
+  testWidgets('shows an item in Finder', (t) async {
+    await pump(t, state(InventoryStatus.ready));
+    await t.tap(find.byType(RevealButton).first);
+    verify(() => finder.add(FinderRevealed(green.path))).called(1);
   });
 
   testWidgets('red cannot be moved', (t) async {

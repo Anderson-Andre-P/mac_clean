@@ -19,12 +19,12 @@ final class InventoryRepositoryImpl implements InventoryRepository {
     required this._trash,
     required this._git,
     required this._projectFolders,
+    required this._idleDays,
+    required this._largeFileBytes,
     this._now = DateTime.now,
   });
 
-  static const largeFileBytes = 500 * 1000 * 1000;
   static const _duplicateBytes = 10 * 1000 * 1000;
-  static const _idleDays = 30;
   static const _emulatorProcess = ['qemu-system'];
   static const _installers = {'.dmg', '.pkg', '.iso', '.xip'};
   static const _packages = {'.apk', '.aab'};
@@ -48,6 +48,8 @@ final class InventoryRepositoryImpl implements InventoryRepository {
   final SafeTrash _trash;
   final GitProbe _git;
   final List<String> Function() _projectFolders;
+  final int Function() _idleDays;
+  final int Function() _largeFileBytes;
   final DateTime Function() _now;
 
   @override
@@ -118,7 +120,7 @@ final class InventoryRepositoryImpl implements InventoryRepository {
               await _git.isTracked(child.path);
           final idle =
               modified != null &&
-              _now().difference(modified).inDays > _idleDays;
+              _now().difference(modified).inDays > _idleDays();
           items.add(
             InventoryItem(
               paths: [child.path],
@@ -242,6 +244,7 @@ final class InventoryRepositoryImpl implements InventoryRepository {
   Future<List<InventoryItem>> _largeFiles(
     SearchCancellation cancellation,
   ) async {
+    final largeBytes = _largeFileBytes();
     final items = <InventoryItem>[];
     final files = _walkFiles(
       [_guard.home],
@@ -249,7 +252,7 @@ final class InventoryRepositoryImpl implements InventoryRepository {
       insideProjects: false,
     );
     await for (final (file, stat) in files) {
-      if (stat.size >= largeFileBytes) {
+      if (stat.size >= largeBytes) {
         items.add(_fileItem(file, stat, InventoryType.file));
       }
     }

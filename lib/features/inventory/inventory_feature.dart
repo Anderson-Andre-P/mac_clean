@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 
 import '../../core/folders/folders_store.dart';
+import '../../core/limits/limits_store.dart';
 import 'application/inventory_bloc.dart';
 import 'data/repositories/inventory_repository_impl.dart';
 import 'domain/entities/inventory_kind.dart';
@@ -18,6 +19,8 @@ void registerInventoryFeature(GetIt sl) {
         trash: sl(),
         git: sl(),
         projectFolders: () => sl<FoldersStore>().projects,
+        idleDays: () => sl<LimitsStore>().idleDays,
+        largeFileBytes: () => sl<LimitsStore>().largeMegabytes * 1000 * 1000,
       ),
     )
     ..registerLazySingleton(() => SearchInventory(sl()))

@@ -23,8 +23,8 @@ abstract final class InventoryStrings {
     InventoryKind.emulators =>
       'Apague o emulador inteiro ou só o cache dele. Feche o emulador antes.',
     InventoryKind.largeFiles =>
-      'Arquivos pessoais com 500 MB ou mais. A Biblioteca e repositórios '
-          'ficam de fora.',
+      'Arquivos pessoais a partir do tamanho escolhido em Configurações. A '
+          'Biblioteca e repositórios ficam de fora.',
     InventoryKind.duplicates =>
       'Arquivos idênticos com 10 MB ou mais. A última cópia nunca é removida.',
     InventoryKind.installers =>
