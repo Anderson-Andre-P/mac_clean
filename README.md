@@ -27,15 +27,15 @@ Cor do badge: 1d4fc4
 </p>
 
 <p align="center">
-  <a href="#dart-about">About</a> &#xa0; | &#xa0;
-  <a href="#rocket-technologies">Technologies</a> &#xa0; | &#xa0;
-  <a href="#white_check_mark-how-to-contribute">How to Contribute</a> &#xa0; | &#xa0;
-  <a href="#checkered_flag-executing-project">Executing Project</a> &#xa0; | &#xa0;
-  <a href="#memo-license">License</a> &#xa0; | &#xa0;
+  <a href="#about">About</a> &#xa0; | &#xa0;
+  <a href="#technologies">Technologies</a> &#xa0; | &#xa0;
+  <a href="#how-to-contribute">How to Contribute</a> &#xa0; | &#xa0;
+  <a href="#executing-project">Executing Project</a> &#xa0; | &#xa0;
+  <a href="#license">License</a> &#xa0; | &#xa0;
   <a href="https://github.com/Anderson-Andre-P" target="_blank">Author</a>
 </p>
 
-## :link: Demo
+## Demo
 
 ![Home](docs/screenshots/home.png)
 
@@ -53,28 +53,57 @@ Cor do badge: 1d4fc4
 
 The screenshots use demo data.
 
-## :dart: About
+## About
 
-Mac Clean is a free and open source disk cleaner for macOS. It shows what takes
-up your disk and frees space safely: everything is reviewed first, and goes to
-the Trash. No account, no administrator password, no telemetry and no network
-access.
+A Mac fills up quietly: app caches, builds of old projects, emulators,
+installers that were used once. Most cleaners hide what they remove, or charge
+for it. Mac Clean was made to do the opposite: it shows exactly what takes up
+space, explains why each item can go, and lets you decide.
+
+It is free, open source and runs entirely on your Mac: no account, no
+administrator password, no telemetry and no network access.
+
+#### How it works
+
+1. **Scan.** The app looks for what can be recovered. Nothing is removed in this step.
+2. **Review.** Every item shows its path, size and risk. Only the safe ones come selected.
+3. **Clean.** The app checks each path again and moves it to the Trash, where you can restore it.
+
+| Risk | What it means | Behavior |
+| --- | --- | --- |
+| Safe | The system or the app creates it again | Comes selected in Cleanup |
+| Review | It depends on you | Never comes selected |
+| Blocked | Personal or protected data | Cannot be selected |
 
 #### Functionalities Implemented
 
-1. **Cleanup:** app caches, browser caches and logs, all at once, by category or one by one.
-2. **Applications:** clear only the cache of an app, or uninstall it seeing every file first.
-3. **Files:** large files, exact duplicates, installers and old downloads, with Quick Look.
-4. **Space map:** the biggest folders first, with search. Read-only.
-5. **Dev Mode** (off by default): tool caches, builds and dependencies of projects, APKs/AABs, Android emulators (delete, factory reset or cache only) and iOS simulators.
-6. **Settings:** light and dark themes, Portuguese and English, limits and protected folders.
+| Section | What it does |
+| --- | --- |
+| **Cleanup** | App caches, browser caches and logs: all at once, by category or one by one. Passwords, cookies and history stay |
+| **Applications** | Clears only the cache of an app, or uninstalls it showing every file first |
+| **Files** | Large files, exact duplicates (one copy always stays), installers and old downloads, with Quick Look |
+| **Space map** | The biggest folders first, hidden ones included, with search. Read-only |
+| **Dev Mode** | Tool caches, builds and dependencies of projects, APKs and AABs |
+| **Emulators** | Android: delete, reset to factory state or clear only the cache, without Android Studio. iOS: delete simulators |
+| **Settings** | Light and dark themes, Portuguese and English, limits and protected folders |
+
+Dev Mode, which includes the emulators, is off by default.
 
 #### Safety
 
 - Everything goes to the **Trash**. The only exception are iOS simulators, deleted for good by Apple's tool, one at a time and with confirmation.
+- Builds, large files and emulators are removed one by one, never in a batch.
 - Source control, the lock files of your projects and signing keys are never removed.
+- A folder called `build` is only a candidate beside a project file, and never if Git tracks it.
 - Only your home folder and the apps you installed can be touched; symbolic links are not followed.
-- Every path is checked again right before it is moved, in Dart and in Swift.
+- The app never removes itself, nor anything inside the folders you protect.
+
+Every removal goes through these layers:
+
+```mermaid
+flowchart LR
+  A[Your choice] --> B[PathGuard: allowed path?] --> C[SafeTrash: checks the disk again] --> D[Swift: checks the location again] --> E[Trash]
+```
 
 #### Main Achievements
 
@@ -83,7 +112,7 @@ access.
 - [x] Continuous integration and `.dmg` published by tag
 - [ ] First public release
 
-## :rocket: Technologies
+## Technologies
 
 The project was developed using the following technologies and tools:
 
@@ -94,6 +123,9 @@ The project was developed using the following technologies and tools:
 - [Swift](https://www.swift.org/)
 
 ### Architecture
+
+Feature-first Clean Architecture: the domain is pure Dart, the interface is
+Flutter, and Swift is used only for what Dart cannot do.
 
 - [Bloc](https://bloclibrary.dev/)
 - [GetIt](https://pub.dev/packages/get_it)
@@ -110,7 +142,7 @@ The project was developed using the following technologies and tools:
 
 - [GitHub Actions](https://docs.github.com/actions)
 
-## :white_check_mark: How to Contribute
+## How to Contribute
 
 If you want to contribute to the project, you can follow these steps:
 
@@ -148,7 +180,7 @@ bash scripts/test.sh
 #### Step 5
 
 Commit your changes and push them to your repository. Messages are in
-Portuguese, in the format `tipo(escopo): mensagem`.
+Portuguese, in the format `tipo(escopo): mensagem`. See [CONTRIBUTING](CONTRIBUTING.md) for the details.
 
 ```bash
 git config core.hooksPath .githooks
@@ -161,7 +193,7 @@ Open a pull request against this repository, describing your changes and providi
 
 After your pull request is merged, you can delete your feature branch.
 
-## :checkered_flag: Executing Project
+## Executing Project
 
 ### Installing
 
@@ -177,7 +209,7 @@ xattr -dr com.apple.quarantine "/Applications/Mac Clean.app"
 
 ### Developing
 
-Before running :checkered_flag:, you need [Git](https://git-scm.com),
+Before running, you need [Git](https://git-scm.com),
 [Flutter](https://flutter.dev/) (the version in [.flutter-version](.flutter-version)),
 [Xcode](https://developer.apple.com/xcode/) and Python 3.9+ installed.
 
@@ -203,7 +235,7 @@ $ bash scripts/dmg.sh
 
 Update `version` in `pubspec.yaml` and push the matching tag. GitHub Actions
 runs every check, builds the universal app and publishes the `.dmg` with its
-SHA-256.
+SHA-256. Every pull request also leaves a test `.dmg` on its GitHub Actions run.
 
 ```bash
 git tag v0.1.0
@@ -218,7 +250,7 @@ interest and support for the project!
 
 - [LinkedIn](https://www.linkedin.com/in/anderson-andre-pereira/)
 
-## :memo: License
+## License
 
 This project is licensed under the MIT License. Be sure to read the
 [LICENSE](LICENSE.md) file for more details. The Inter font is under the
