@@ -127,6 +127,9 @@ lib/
   features/
     cleanup/           scan, review and move caches to the Trash
     apps/              installed apps: clear cache, uninstall
+    inventory/         projects, packages, emulators, files: one by one
+    space_map/         read-only folder sizes
+    welcome/           first run
     home/              sidebar
     settings/          theme mode, version
 assets/                images/ vectors/ audios/ fonts/ rules/

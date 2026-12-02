@@ -10,6 +10,11 @@ administrador, e não tem telemetria.
   ou um a um.
 - **Aplicativos:** limpa só o cache de um app ou o desinstala, mostrando cada
   arquivo antes.
+- **Arquivos:** grandes, duplicados e instaladores, um a um.
+- **Mapa de espaço:** mostra o que ocupa sua pasta, sem remover nada.
+- **Modo Dev** (desligado por padrão): caches de ferramentas, builds e
+  dependências de projetos, APKs/AABs e emuladores Android.
+- **Pastas protegidas:** o app nunca remove nada delas.
 
 ## Segurança
 
@@ -50,6 +55,9 @@ lib/
   features/
     cleanup/         escanear, revisar e limpar
     apps/            aplicativos instalados
+    inventory/       projetos, APKs, emuladores e arquivos, um a um
+    space_map/       mapa de espaço (só leitura)
+    welcome/         primeira abertura
     home/            barra lateral
     settings/        configurações
 macos/Runner/        janela e ponte Swift
