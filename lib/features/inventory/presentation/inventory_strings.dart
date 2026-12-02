@@ -12,6 +12,7 @@ abstract final class InventoryStrings {
     InventoryKind.largeFiles => 'Arquivos grandes',
     InventoryKind.duplicates => 'Duplicados',
     InventoryKind.installers => 'Instaladores',
+    InventoryKind.oldDownloads => 'Downloads antigos',
   };
   static String hint(InventoryKind kind) => switch (kind) {
     InventoryKind.projects =>
@@ -28,7 +29,11 @@ abstract final class InventoryStrings {
     InventoryKind.duplicates =>
       'Arquivos idênticos com 10 MB ou mais. A última cópia nunca é removida.',
     InventoryKind.installers =>
-      'Arquivos .dmg, .pkg, .iso e .xip em Downloads, Mesa e Documentos.',
+      'Arquivos .dmg, .pkg, .iso, .xip e .zip em Downloads, Mesa e '
+          'Documentos. Um .zip pode guardar algo seu: confira antes.',
+    InventoryKind.oldDownloads =>
+      'Arquivos em Downloads sem alteração há mais tempo que o prazo escolhido '
+          'em Configurações.',
   };
   static const oneByOne = 'Cada item é removido individualmente.';
   static const search = 'Procurar';
@@ -58,6 +63,7 @@ abstract final class InventoryStrings {
     InventoryType.file => 'Arquivo',
     InventoryType.duplicate => 'Cópia',
     InventoryType.installer => 'Instalador',
+    InventoryType.download => 'Download',
   };
   static String risk(RiskLevel risk) => switch (risk) {
     RiskLevel.green => 'Seguro',

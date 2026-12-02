@@ -21,12 +21,13 @@ final class InventoryRepositoryImpl implements InventoryRepository {
     required this._projectFolders,
     required this._idleDays,
     required this._largeFileBytes,
+    required this._oldDownloadDays,
     this._now = DateTime.now,
   });
 
   static const _duplicateBytes = 10 * 1000 * 1000;
   static const _emulatorProcess = ['qemu-system'];
-  static const _installers = {'.dmg', '.pkg', '.iso', '.xip'};
+  static const _installers = {'.dmg', '.pkg', '.iso', '.xip', '.zip'};
   static const _packages = {'.apk', '.aab'};
 
   /// Folders macOS treats as one document.
@@ -50,6 +51,7 @@ final class InventoryRepositoryImpl implements InventoryRepository {
   final List<String> Function() _projectFolders;
   final int Function() _idleDays;
   final int Function() _largeFileBytes;
+  final int Function() _oldDownloadDays;
   final DateTime Function() _now;
 
   @override
@@ -68,6 +70,7 @@ final class InventoryRepositoryImpl implements InventoryRepository {
     InventoryKind.emulators => _emulators(),
     InventoryKind.largeFiles => _largeFiles(cancellation),
     InventoryKind.duplicates => _duplicates(cancellation),
+    InventoryKind.oldDownloads => _oldDownloads(cancellation),
     InventoryKind.installers => _files(
       _looseFolders,
       _installers,
@@ -254,6 +257,23 @@ final class InventoryRepositoryImpl implements InventoryRepository {
     await for (final (file, stat) in files) {
       if (stat.size >= largeBytes) {
         items.add(_fileItem(file, stat, InventoryType.file));
+      }
+    }
+    return items;
+  }
+
+  String get _downloads => '${_guard.home}/Downloads';
+
+  Future<List<InventoryItem>> _oldDownloads(
+    SearchCancellation cancellation,
+  ) async {
+    final days = _oldDownloadDays();
+    final items = <InventoryItem>[];
+    final files = _walkFiles([_downloads], cancellation, insideProjects: false);
+    await for (final (file, stat) in files) {
+      if (_name(file.path).startsWith('.')) continue;
+      if (_now().difference(stat.modified).inDays > days) {
+        items.add(_fileItem(file, stat, InventoryType.download));
       }
     }
     return items;
@@ -454,6 +474,9 @@ final class InventoryRepositoryImpl implements InventoryRepository {
           return await _moveFile(item.path, _packages);
         case InventoryType.installer:
           return await _moveFile(item.path, _installers);
+        case InventoryType.download:
+          if (!item.path.startsWith('$_downloads/')) return SkipReason.blocked;
+          return await _moveFile(item.path, const {''});
         case InventoryType.file:
           return await _moveFile(item.path, const {''});
       }

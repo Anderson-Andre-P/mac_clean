@@ -6,4 +6,5 @@ enum InventoryKind {
   largeFiles,
   duplicates,
   installers,
+  oldDownloads,
 }

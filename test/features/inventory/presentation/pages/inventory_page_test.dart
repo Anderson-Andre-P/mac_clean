@@ -35,8 +35,7 @@ InventoryItem _item(String path, RiskLevel risk) => InventoryItem(
   modified: DateTime(2026, 3, 4),
 );
 
-class MockFinderBloc extends MockBloc<FinderRevealed, int>
-    implements FinderBloc {}
+class MockFinderBloc extends MockBloc<FinderEvent, int> implements FinderBloc {}
 
 void main() {
   final green = _item('/Users/ana/Projects/app/build', RiskLevel.green);
@@ -113,7 +112,11 @@ void main() {
   testWidgets('shows an item in Finder', (t) async {
     await pump(t, state(InventoryStatus.ready));
     await t.tap(find.byType(RevealButton).first);
-    verify(() => finder.add(FinderRevealed(green.path))).called(1);
+    await t.tap(find.byType(PreviewButton).first);
+    verifyInOrder([
+      () => finder.add(FinderRevealed(green.path)),
+      () => finder.add(FinderPreviewed(green.path)),
+    ]);
   });
 
   testWidgets('red cannot be moved', (t) async {

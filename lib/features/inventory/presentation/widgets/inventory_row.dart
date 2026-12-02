@@ -70,6 +70,7 @@ class InventoryRow extends StatelessWidget {
             style: AppTypography.label.copyWith(color: c.textPrimary),
           ),
         ),
+        PreviewButton(item.path),
         RevealButton(item.path),
         AppButton(
           key: InventoryKeys.remove(item),

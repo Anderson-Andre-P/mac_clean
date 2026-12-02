@@ -11,6 +11,7 @@ enum InventoryType {
   file,
   duplicate,
   installer,
+  download,
 }
 
 /// One thing the user may move to the Trash, always on its own.

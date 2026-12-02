@@ -20,6 +20,7 @@ void registerInventoryFeature(GetIt sl) {
         git: sl(),
         projectFolders: () => sl<FoldersStore>().projects,
         idleDays: () => sl<LimitsStore>().idleDays,
+        oldDownloadDays: () => sl<LimitsStore>().oldDownloadDays,
         largeFileBytes: () => sl<LimitsStore>().largeMegabytes * 1000 * 1000,
       ),
     )

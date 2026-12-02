@@ -65,6 +65,7 @@ void main() {
       git: const GitProbe(),
       idleDays: () => idleDays,
       largeFileBytes: () => big,
+      oldDownloadDays: () => 90,
       projectFolders: () => ['$home/Projects'],
       now: () => now ?? DateTime.now(),
     );
@@ -247,6 +248,33 @@ void main() {
       expect((await search(InventoryKind.installers)).keys, [
         'Downloads/a.dmg',
       ]);
+    });
+
+    test('old downloads are only those past the limit', () async {
+      await write('$home/Downloads/a.pdf');
+      await write('$home/Downloads/.hidden');
+      await write('$home/Documents/b.pdf');
+      expect(await search(InventoryKind.oldDownloads), isEmpty);
+      final old = await search(
+        InventoryKind.oldDownloads,
+        now: DateTime.now().add(const Duration(days: 100)),
+      );
+      expect(old.keys, ['Downloads/a.pdf']);
+      expect(old.values.single.risk, RiskLevel.amber);
+    });
+
+    test('a download is only moved from Downloads', () async {
+      await write('$home/Documents/b.pdf');
+      await write('$home/Downloads/a.pdf');
+      expect(
+        await remove(item('$home/Documents/b.pdf', InventoryType.download)),
+        SkipReason.blocked,
+      );
+      expect(
+        await remove(item('$home/Downloads/a.pdf', InventoryType.download)),
+        isNull,
+      );
+      expect(trashed, ['$home/Downloads/a.pdf']);
     });
 
     test('large files leave out the Library, bundles and protected', () async {
