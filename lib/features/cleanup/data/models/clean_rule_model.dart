@@ -53,7 +53,7 @@ abstract final class CleanRuleModel {
   }
 
   /// Plain names: they become a process search pattern.
-  static final _processName = RegExp(r'^[A-Za-z]+$');
+  static final _processName = RegExp(r'^[A-Za-z][A-Za-z-]*$');
 
   /// `~/a/b` at least two levels deep, no traversal, no `*` as first segment.
   static bool _isValid(String path) {

@@ -184,6 +184,20 @@
       ]
     },
     {
+      "id": "android-emulator-caches",
+      "category": "devCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Cache do emulador. O emulador e seus dados ficam.",
+        "en": "Emulator cache. The emulator and its data stay."
+      },
+      "paths": [
+        "~/.android/avd/*.avd/cache.img",
+        "~/.android/avd/*.avd/cache.img.qcow2"
+      ],
+      "closeProcesses": ["qemu-system"]
+    },
+    {
       "id": "app-caches",
       "category": "appCaches",
       "risk": "green",
