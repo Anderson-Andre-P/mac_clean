@@ -1,75 +1,84 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_app_template/app/app.dart';
 import 'package:flutter_app_template/app/navigation/app_router.dart';
-import 'package:flutter_app_template/core/config/env_config.dart';
 import 'package:flutter_app_template/core/constants/keys/storage_keys.dart';
 import 'package:flutter_app_template/core/di/injection_container.dart';
-import 'package:flutter_app_template/core/session/session_bloc.dart';
-import 'package:flutter_app_template/features/auth/presentation/auth_strings.dart';
-import 'package:flutter_app_template/features/auth/presentation/pages/sign_in_page.dart';
-import 'package:flutter_app_template/features/home/presentation/pages/home_page.dart';
+import 'package:flutter_app_template/core/theme/app_tokens.dart';
+import 'package:flutter_app_template/features/cleanup/presentation/cleanup_strings.dart';
+import 'package:flutter_app_template/features/cleanup/presentation/pages/cleanup_page.dart';
+import 'package:flutter_app_template/features/home/presentation/home_strings.dart';
+import 'package:flutter_app_template/features/settings/presentation/pages/settings_page.dart';
+import 'package:flutter_app_template/features/settings/presentation/settings_strings.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../helpers/memory_secure_storage.dart';
-import '../helpers/phone_screen.dart';
+import '../helpers/desktop_screen.dart';
 
-const _config = EnvConfig(apiBaseUrl: 'https://api.test', sentryDsn: '');
-
-Future<GoRouter> _start(
-  WidgetTester tester,
-  MemorySecureStorage storage,
-) async {
+Future<void> _start(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
+  PackageInfo.setMockInitialValues(
+    appName: 'Mac Clean',
+    packageName: 'com.macclean.app',
+    version: '0.1.0',
+    buildNumber: '1',
+    buildSignature: '',
+  );
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    const MethodChannel('mac_clean/system'),
+    (call) async => call.method == 'diskSpace'
+        ? {'total': 494000000000, 'free': 94000000000}
+        : null,
+  );
   await sl.reset();
-  await setupDependencies(_config, secureStorage: storage);
-  final router = AppRouter.create(sl<SessionBloc>());
-  sl<SessionBloc>().add(const SessionChecked());
-  usePhoneScreen(tester);
-  await tester.pumpWidget(App(router: router));
+  await setupDependencies();
+  useDesktopScreen(tester);
+  await tester.pumpWidget(App(router: AppRouter.create()));
   await tester.pumpAndSettle();
-  return router;
+}
+
+Future<void> _openSettings(WidgetTester tester) async {
+  await tester.tap(find.text(HomeStrings.settings));
+  await tester.pumpAndSettle();
 }
 
 void main() {
   tearDown(() => sl.reset());
 
-  testWidgets('without a session the app opens on sign in', (tester) async {
-    await _start(tester, MemorySecureStorage());
-    expect(find.byType(SignInPage), findsOneWidget);
+  testWidgets('opens on the cleanup home with the disk of the Mac', (t) async {
+    await _start(t);
+    expect(find.byType(CleanupPage), findsOneWidget);
+    expect(find.text(CleanupStrings.readyTitle), findsOneWidget);
+    expect(find.text('400 GB usados de 494 GB'), findsOneWidget);
   });
 
-  testWidgets('with a stored session the app opens on home', (tester) async {
-    final storage = MemorySecureStorage()
-      ..data[StorageKeys.authUser] =
-          '{"id":"1","name":"Ana","email":"ana@ex.com"}';
-    await _start(tester, storage);
-    expect(find.byType(HomePage), findsOneWidget);
+  testWidgets('tokens keep their size when the window is resized', (t) async {
+    await _start(t);
+    expect(AppSpacing.lg, 16);
+    t.view.physicalSize = const Size(1600, 1000);
+    await t.pumpAndSettle();
+    expect(AppSpacing.lg, 16);
+    expect(AppSizes.sidebar, 232);
+    expect(t.takeException(), isNull);
   });
 
-  testWidgets('a failing secure storage falls back to sign in', (tester) async {
-    await _start(tester, MemorySecureStorage(failReads: true));
-    expect(find.byType(SignInPage), findsOneWidget);
-  });
-
-  testWidgets('signing in lands on home and back does not return', (
-    tester,
-  ) async {
-    final router = await _start(tester, MemorySecureStorage());
-    await tester.enterText(find.byType(TextField).at(0), '  Ana@Ex.com ');
-    await tester.enterText(find.byType(TextField).at(1), '12345678');
-    await tester.tap(find.text(AuthStrings.signIn));
-    await tester.pumpAndSettle();
-    expect(find.byType(HomePage), findsOneWidget);
-    expect(router.canPop(), isFalse);
-  });
-
-  testWidgets('Criar conta opens sign up', (tester) async {
-    await _start(tester, MemorySecureStorage());
-    await tester.ensureVisible(find.text(AuthStrings.createAccount));
-    await tester.tap(find.text(AuthStrings.createAccount));
-    await tester.pumpAndSettle();
-    expect(find.text(AuthStrings.signUpSubtitle), findsOneWidget);
+  testWidgets('settings shows the version and switches the theme', (t) async {
+    await _start(t);
+    await _openSettings(t);
+    expect(find.text('Versão 0.1.0 (1)'), findsOneWidget);
+    for (final (label, brightness) in [
+      (SettingsStrings.themeDark, Brightness.dark),
+      (SettingsStrings.themeLight, Brightness.light),
+    ]) {
+      await t.tap(find.text(label));
+      await t.pumpAndSettle();
+      final context = t.element(find.byType(SettingsPage));
+      expect(Theme.of(context).brightness, brightness);
+    }
+    expect(
+      (await SharedPreferences.getInstance()).getString(StorageKeys.themeMode),
+      'light',
+    );
   });
 }

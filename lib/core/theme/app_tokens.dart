@@ -201,6 +201,9 @@ abstract final class AppSizes {
   static double get donutRing => 26.r;
   static double get sheetHandleWidth => 36.w;
   static double get sheetHandleHeight => 4.h;
+
+  /// Width of the window's sidebar.
+  static double get sidebar => 232.w;
   static double get pill => 26.h;
   static double get listTileMin => 56.h;
   static double get modalMaxWidth => 340.w;
