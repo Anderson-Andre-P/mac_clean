@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # The release runs the same checks.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flutter
+        run: bash scripts/ci_flutter.sh
+      - name: Dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Format and analyze
+        run: bash scripts/analyze.sh
+      - name: Tests
+        run: bash scripts/test.sh
+      - name: Architecture rules
+        run: |
+          python3 .claude/skills/check-layers/scripts/check_layers.py
+          python3 .claude/skills/audit-golden-rules/scripts/audit_rules.py
+      - name: macOS build
+        run: bash scripts/build.sh
+      - name: Package
+        run: bash scripts/dmg.sh
