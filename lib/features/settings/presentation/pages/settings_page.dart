@@ -2,7 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../../core/access/disk_access_card.dart';
+import '../../../../core/constants/strings/access_strings.dart';
 import '../../../../core/dev_mode/dev_mode_bloc.dart';
+import '../../../../core/folders/folder_list.dart';
+import '../../../../core/folders/folders_bloc.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/mode/theme_mode_bloc.dart';
@@ -66,6 +70,18 @@ class SettingsPage extends StatelessWidget {
             SettingsStrings.devModeHint,
             style: AppTypography.caption.copyWith(color: c.textSecondary),
           ),
+          SizedBox(height: AppSpacing.x2l),
+          const SectionOverline(SettingsStrings.protectedFolders),
+          SizedBox(height: AppSpacing.sm),
+          Text(
+            SettingsStrings.protectedHint,
+            style: AppTypography.caption.copyWith(color: c.textSecondary),
+          ),
+          const FolderListEditor(FolderList.protected),
+          SizedBox(height: AppSpacing.x2l),
+          const SectionOverline(AccessStrings.title),
+          SizedBox(height: AppSpacing.sm),
+          const DiskAccessCard(),
           SizedBox(height: AppSpacing.x2l),
           const SectionOverline(SettingsStrings.about),
           SizedBox(height: AppSpacing.md),
