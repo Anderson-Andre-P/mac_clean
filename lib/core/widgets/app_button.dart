@@ -178,8 +178,8 @@ class AppButton extends StatelessWidget {
         Color.alphaBlend(tint.withValues(alpha: .08), base);
     return switch (variant) {
       AppButtonVariant.primary => (
-        bg: pressed ? c.primaryHover : c.primary,
-        fg: c.onPrimary,
+        bg: pressed ? c.primarySolidPressed : c.primarySolid,
+        fg: c.onPrimarySolid,
         border: null,
       ),
       AppButtonVariant.secondary => (

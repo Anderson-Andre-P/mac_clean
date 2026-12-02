@@ -35,12 +35,12 @@ void main() {
       dark: dark,
     );
     final button = find.byType(AppButton);
-    expect(_surface(tester, button).color, c.primary);
+    expect(_surface(tester, button).color, c.primarySolid);
     final gesture = await _press(tester, button);
-    expect(_surface(tester, button).color, c.primaryHover);
+    expect(_surface(tester, button).color, c.primarySolidPressed);
     await gesture.up();
     await tester.pump();
-    expect(_surface(tester, button).color, c.primary);
+    expect(_surface(tester, button).color, c.primarySolid);
   });
 
   testBothThemes('secondary gains the primary tint and border while pressed', (

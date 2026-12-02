@@ -98,6 +98,18 @@ void main() {
     }
   });
 
+  testBothThemes('primary has white text', (tester, dark) async {
+    await pumpApp(
+      tester,
+      AppButton(label: 'Escanear', onPressed: () {}),
+      dark: dark,
+    );
+    expect(
+      tester.widget<Text>(find.text('Escanear')).style!.color,
+      const Color(0xFFFFFFFF),
+    );
+  });
+
   testBothThemes('success is a solid green button', (tester, dark) async {
     final c = dark ? AppColors.dark : AppColors.light;
     await pumpApp(

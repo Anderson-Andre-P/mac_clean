@@ -29,12 +29,12 @@ class AppSplitButton extends StatelessWidget {
       color: !enabled
           ? c.sunken
           : state.pressed
-          ? c.primaryHover
-          : c.primary,
+          ? c.primarySolidPressed
+          : c.primarySolid,
       border: null,
       shadows: const <BoxShadow>[],
     );
-    Color fg(bool enabled) => enabled ? c.onPrimary : c.textDisabled;
+    Color fg(bool enabled) => enabled ? c.onPrimarySolid : c.textDisabled;
     final radius = Radius.circular(AppRadius.md);
     return SizedBox(
       height: AppSizes.buttonMd,
@@ -71,7 +71,7 @@ class AppSplitButton extends StatelessWidget {
             ),
             SizedBox(
               width: AppSizes.hairline,
-              child: ColoredBox(color: c.onPrimary.withValues(alpha: .3)),
+              child: ColoredBox(color: c.onPrimarySolid.withValues(alpha: .3)),
             ),
             Semantics(
               button: true,

@@ -26,7 +26,7 @@ class AppFab extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final enabled = onPressed != null;
-    final fg = enabled ? c.onPrimary : c.textDisabled;
+    final fg = enabled ? c.onPrimarySolid : c.textDisabled;
     return MergeSemantics(
       child: Semantics(
         button: true,
@@ -42,8 +42,8 @@ class AppFab extends StatelessWidget {
               color: !enabled
                   ? c.sunken
                   : state.pressed
-                  ? c.primaryHover
-                  : c.primary,
+                  ? c.primarySolidPressed
+                  : c.primarySolid,
               border: null,
               shadows: enabled ? context.shadows.elev2 : const <BoxShadow>[],
             ),

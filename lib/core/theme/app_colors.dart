@@ -10,6 +10,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.primaryHover,
     required this.primarySubtle,
     required this.onPrimary,
+    required this.primarySolid,
+    required this.primarySolidPressed,
+    required this.onPrimarySolid,
     required this.screen,
     required this.card,
     required this.field,
@@ -49,6 +52,15 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Text and icons on solid primary.
   final Color onPrimary;
+
+  /// Fill of solid blue buttons: dark enough for white text in both themes.
+  final Color primarySolid;
+
+  /// Pressed state of [primarySolid].
+  final Color primarySolidPressed;
+
+  /// Text and icons on [primarySolid].
+  final Color onPrimarySolid;
 
   /// Screen background.
   final Color screen;
@@ -134,6 +146,9 @@ class AppColors extends ThemeExtension<AppColors> {
     primaryHover: Color(0xFF00379A),
     primarySubtle: Color(0xFFEDF3FE),
     onPrimary: Color(0xFFFFFFFF),
+    primarySolid: Color(0xFF004AC6),
+    primarySolidPressed: Color(0xFF00379A),
+    onPrimarySolid: Color(0xFFFFFFFF),
     screen: Color(0xFFF7F9FB),
     card: Color(0xFFFFFFFF),
     field: Color(0xFFFBFCFE),
@@ -167,6 +182,9 @@ class AppColors extends ThemeExtension<AppColors> {
     primaryHover: Color(0xFF7BA8F5),
     primarySubtle: Color(0xFF16294A),
     onPrimary: Color(0xFF08122A),
+    primarySolid: Color(0xFF2D68D8),
+    primarySolidPressed: Color(0xFF1F57C3),
+    onPrimarySolid: Color(0xFFFFFFFF),
     screen: Color(0xFF0E1626),
     card: Color(0xFF16213A),
     field: Color(0xFF1B2740),
@@ -201,6 +219,9 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? primaryHover,
     Color? primarySubtle,
     Color? onPrimary,
+    Color? primarySolid,
+    Color? primarySolidPressed,
+    Color? onPrimarySolid,
     Color? screen,
     Color? card,
     Color? field,
@@ -232,6 +253,9 @@ class AppColors extends ThemeExtension<AppColors> {
     primaryHover: primaryHover ?? this.primaryHover,
     primarySubtle: primarySubtle ?? this.primarySubtle,
     onPrimary: onPrimary ?? this.onPrimary,
+    primarySolid: primarySolid ?? this.primarySolid,
+    primarySolidPressed: primarySolidPressed ?? this.primarySolidPressed,
+    onPrimarySolid: onPrimarySolid ?? this.onPrimarySolid,
     screen: screen ?? this.screen,
     card: card ?? this.card,
     field: field ?? this.field,
@@ -268,6 +292,13 @@ class AppColors extends ThemeExtension<AppColors> {
       primaryHover: Color.lerp(primaryHover, other.primaryHover, t)!,
       primarySubtle: Color.lerp(primarySubtle, other.primarySubtle, t)!,
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
+      primarySolid: Color.lerp(primarySolid, other.primarySolid, t)!,
+      primarySolidPressed: Color.lerp(
+        primarySolidPressed,
+        other.primarySolidPressed,
+        t,
+      )!,
+      onPrimarySolid: Color.lerp(onPrimarySolid, other.onPrimarySolid, t)!,
       screen: Color.lerp(screen, other.screen, t)!,
       card: Color.lerp(card, other.card, t)!,
       field: Color.lerp(field, other.field, t)!,

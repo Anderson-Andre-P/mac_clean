@@ -30,9 +30,9 @@ class AppChip extends StatelessWidget {
         ? (bg: c.sunken, fg: c.textDisabled, border: null)
         : selected
         ? (
-            bg: pressed ? c.primaryHover : c.primary,
-            fg: c.onPrimary,
-            border: pressed ? c.primaryHover : c.primary,
+            bg: pressed ? c.primarySolidPressed : c.primarySolid,
+            fg: c.onPrimarySolid,
+            border: pressed ? c.primarySolidPressed : c.primarySolid,
           )
         : (
             bg: pressed ? c.primarySubtle : c.card,
