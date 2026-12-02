@@ -157,6 +157,8 @@ void main() {
 
   testWidgets('settings shows the version and switches the theme', (t) async {
     await _start(t);
+    // Tall enough for the whole page: its content is built lazily.
+    t.view.physicalSize = const Size(1180, 1600);
     await _openSettings(t);
     expect(find.text('Versão 0.1.0 (1)'), findsOneWidget);
     for (final (label, brightness) in [

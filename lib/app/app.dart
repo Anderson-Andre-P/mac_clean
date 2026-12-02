@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../core/access/disk_access_bloc.dart';
 import '../core/dev_mode/dev_mode_bloc.dart';
 import '../core/di/injection_container.dart';
+import '../core/finder/finder_bloc.dart';
 import '../core/folders/folders_bloc.dart';
+import '../core/limits/limits_bloc.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/mode/theme_mode_bloc.dart';
 
@@ -25,6 +27,8 @@ class App extends StatelessWidget {
       BlocProvider<ThemeModeBloc>.value(value: sl<ThemeModeBloc>()),
       BlocProvider<DevModeBloc>.value(value: sl<DevModeBloc>()),
       BlocProvider<FoldersBloc>.value(value: sl<FoldersBloc>()),
+      BlocProvider<FinderBloc>.value(value: sl<FinderBloc>()),
+      BlocProvider<LimitsBloc>.value(value: sl<LimitsBloc>()),
       BlocProvider<DiskAccessBloc>.value(value: sl<DiskAccessBloc>()),
     ],
     // The design frame is the window itself, so tokens keep the design-system

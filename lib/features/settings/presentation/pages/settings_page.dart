@@ -7,6 +7,8 @@ import '../../../../core/constants/strings/access_strings.dart';
 import '../../../../core/dev_mode/dev_mode_bloc.dart';
 import '../../../../core/folders/folder_list.dart';
 import '../../../../core/folders/folders_bloc.dart';
+import '../../../../core/limits/limits_bloc.dart';
+import '../../../../core/limits/limits_store.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/mode/theme_mode_bloc.dart';
@@ -30,6 +32,8 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final bloc = context.read<LimitsBloc>();
+    final limits = context.watch<LimitsBloc>().state;
     final mode = context.select<ThemeModeBloc, ThemeMode>((b) => b.state.mode);
 
     return Scaffold(
@@ -71,6 +75,24 @@ class SettingsPage extends StatelessWidget {
             style: AppTypography.caption.copyWith(color: c.textSecondary),
           ),
           SizedBox(height: AppSpacing.x2l),
+          const SectionOverline(SettingsStrings.limits),
+          SizedBox(height: AppSpacing.sm),
+          _LimitChoice(
+            label: SettingsStrings.largeLabel,
+            options: LimitsStore.largeOptions,
+            selected: limits.largeMegabytes,
+            text: SettingsStrings.megabytes,
+            onSelected: (v) => bloc.add(LargeFileChanged(v)),
+          ),
+          SizedBox(height: AppSpacing.md),
+          _LimitChoice(
+            label: SettingsStrings.idleLabel,
+            options: LimitsStore.idleOptions,
+            selected: limits.idleDays,
+            text: SettingsStrings.days,
+            onSelected: (v) => bloc.add(IdleDaysChanged(v)),
+          ),
+          SizedBox(height: AppSpacing.x2l),
           const SectionOverline(SettingsStrings.protectedFolders),
           SizedBox(height: AppSpacing.sm),
           Text(
@@ -101,4 +123,44 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _LimitChoice extends StatelessWidget {
+  const _LimitChoice({
+    required this.label,
+    required this.options,
+    required this.selected,
+    required this.text,
+    required this.onSelected,
+  });
+
+  final String label;
+  final List<int> options;
+  final int selected;
+  final String Function(int) text;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: AppTypography.body.copyWith(color: context.colors.textPrimary),
+      ),
+      SizedBox(height: AppSpacing.sm),
+      Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
+        children: [
+          for (final option in options)
+            AppChip(
+              label: text(option),
+              selected: option == selected,
+              onSelected: (_) => onSelected(option),
+            ),
+        ],
+      ),
+    ],
+  );
 }

@@ -9,8 +9,11 @@ import '../../features/inventory/inventory_feature.dart';
 import '../../features/space_map/space_map_feature.dart';
 import '../access/disk_access_bloc.dart';
 import '../dev_mode/dev_mode_bloc.dart';
+import '../finder/finder_bloc.dart';
 import '../folders/folders_bloc.dart';
 import '../folders/folders_store.dart';
+import '../limits/limits_bloc.dart';
+import '../limits/limits_store.dart';
 import '../logging/app_logger.dart';
 import '../logging/debug_app_logger.dart';
 import '../storage/prefs/preferences_storage.dart';
@@ -50,6 +53,9 @@ Future<void> setupDependencies() async {
     ..registerSingleton(const DiskUsageProbe())
     ..registerLazySingleton(() => FoldersBloc(sl(), sl()))
     ..registerLazySingleton(() => DiskAccessBloc(sl()))
+    ..registerLazySingleton(() => FinderBloc(sl()))
+    ..registerSingleton(LimitsStore(SharedPreferencesStorage(prefs)))
+    ..registerLazySingleton(() => LimitsBloc(sl()))
     ..registerLazySingleton(
       () => SafeTrash(guard: sl(), scanner: sl(), system: sl()),
     );
