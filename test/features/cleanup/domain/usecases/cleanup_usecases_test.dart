@@ -1,15 +1,15 @@
-import 'package:flutter_app_template/core/error/app_exception.dart';
-import 'package:flutter_app_template/core/error/failure.dart';
-import 'package:flutter_app_template/core/error/result.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/clean_category.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/clean_item.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/clean_report.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/clean_rule.dart';
-import 'package:flutter_app_template/core/utils/risk_level.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/scan_result.dart';
-import 'package:flutter_app_template/features/cleanup/domain/repositories/cleanup_repository.dart';
-import 'package:flutter_app_template/features/cleanup/domain/usecases/clean_items.dart';
-import 'package:flutter_app_template/features/cleanup/domain/usecases/scan_disk.dart';
+import 'package:mac_clean/core/error/app_exception.dart';
+import 'package:mac_clean/core/error/failure.dart';
+import 'package:mac_clean/core/error/result.dart';
+import 'package:mac_clean/features/cleanup/domain/entities/clean_category.dart';
+import 'package:mac_clean/features/cleanup/domain/entities/clean_item.dart';
+import 'package:mac_clean/features/cleanup/domain/entities/clean_report.dart';
+import 'package:mac_clean/features/cleanup/domain/entities/clean_rule.dart';
+import 'package:mac_clean/core/utils/risk_level.dart';
+import 'package:mac_clean/features/cleanup/domain/entities/scan_result.dart';
+import 'package:mac_clean/features/cleanup/domain/repositories/cleanup_repository.dart';
+import 'package:mac_clean/features/cleanup/domain/usecases/clean_items.dart';
+import 'package:mac_clean/features/cleanup/domain/usecases/scan_disk.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

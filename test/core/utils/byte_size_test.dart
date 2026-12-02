@@ -1,4 +1,4 @@
-import 'package:flutter_app_template/core/utils/byte_size.dart';
+import 'package:mac_clean/core/utils/byte_size.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

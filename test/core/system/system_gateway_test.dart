@@ -1,4 +1,4 @@
-import 'package:flutter_app_template/core/system/system_gateway.dart';
+import 'package:mac_clean/core/system/system_gateway.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,4 +1,4 @@
-import 'package:flutter_app_template/core/theme/app_tokens.dart';
+import 'package:mac_clean/core/theme/app_tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Lays the app out on a phone the size of the design frame

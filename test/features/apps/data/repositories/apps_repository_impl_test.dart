@@ -1,15 +1,15 @@
 import 'dart:io';
 
-import 'package:flutter_app_template/core/error/app_exception.dart';
-import 'package:flutter_app_template/core/system/disk_scanner.dart';
-import 'package:flutter_app_template/core/system/safe_trash.dart';
-import 'package:flutter_app_template/core/system/system_gateway.dart';
-import 'package:flutter_app_template/core/utils/path_guard.dart';
-import 'package:flutter_app_template/core/utils/risk_level.dart';
-import 'package:flutter_app_template/core/utils/skip_reason.dart';
-import 'package:flutter_app_template/features/apps/data/repositories/apps_repository_impl.dart';
-import 'package:flutter_app_template/features/apps/domain/entities/app_file.dart';
-import 'package:flutter_app_template/features/apps/domain/entities/installed_app.dart';
+import 'package:mac_clean/core/error/app_exception.dart';
+import 'package:mac_clean/core/system/disk_scanner.dart';
+import 'package:mac_clean/core/system/safe_trash.dart';
+import 'package:mac_clean/core/system/system_gateway.dart';
+import 'package:mac_clean/core/utils/path_guard.dart';
+import 'package:mac_clean/core/utils/risk_level.dart';
+import 'package:mac_clean/core/utils/skip_reason.dart';
+import 'package:mac_clean/features/apps/data/repositories/apps_repository_impl.dart';
+import 'package:mac_clean/features/apps/domain/entities/app_file.dart';
+import 'package:mac_clean/features/apps/domain/entities/installed_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Records instead of removing (RNF21).

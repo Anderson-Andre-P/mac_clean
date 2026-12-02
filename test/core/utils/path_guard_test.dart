@@ -1,4 +1,4 @@
-import 'package:flutter_app_template/core/utils/path_guard.dart';
+import 'package:mac_clean/core/utils/path_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

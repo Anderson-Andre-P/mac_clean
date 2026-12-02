@@ -1,5 +1,5 @@
-import 'package:flutter_app_template/core/error/failure.dart';
-import 'package:flutter_app_template/core/error/result.dart';
+import 'package:mac_clean/core/error/failure.dart';
+import 'package:mac_clean/core/error/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

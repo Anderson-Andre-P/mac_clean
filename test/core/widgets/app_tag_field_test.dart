@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_app_template/core/constants/strings/common_strings.dart';
-import 'package:flutter_app_template/core/widgets/app_tag_field.dart';
+import 'package:mac_clean/core/constants/strings/common_strings.dart';
+import 'package:mac_clean/core/widgets/app_tag_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';

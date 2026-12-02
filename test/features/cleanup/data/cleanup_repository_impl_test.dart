@@ -1,17 +1,17 @@
 import 'dart:io';
 
-import 'package:flutter_app_template/core/error/app_exception.dart';
-import 'package:flutter_app_template/core/system/disk_scanner.dart';
-import 'package:flutter_app_template/core/system/safe_trash.dart';
-import 'package:flutter_app_template/core/system/system_gateway.dart';
-import 'package:flutter_app_template/features/cleanup/data/repositories/cleanup_repository_impl.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/clean_category.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/clean_item.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/clean_report.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/clean_rule.dart';
-import 'package:flutter_app_template/core/utils/risk_level.dart';
-import 'package:flutter_app_template/features/cleanup/domain/repositories/cleanup_repository.dart';
-import 'package:flutter_app_template/core/utils/path_guard.dart';
+import 'package:mac_clean/core/error/app_exception.dart';
+import 'package:mac_clean/core/system/disk_scanner.dart';
+import 'package:mac_clean/core/system/safe_trash.dart';
+import 'package:mac_clean/core/system/system_gateway.dart';
+import 'package:mac_clean/features/cleanup/data/repositories/cleanup_repository_impl.dart';
+import 'package:mac_clean/features/cleanup/domain/entities/clean_category.dart';
+import 'package:mac_clean/features/cleanup/domain/entities/clean_item.dart';
+import 'package:mac_clean/features/cleanup/domain/entities/clean_report.dart';
+import 'package:mac_clean/features/cleanup/domain/entities/clean_rule.dart';
+import 'package:mac_clean/core/utils/risk_level.dart';
+import 'package:mac_clean/features/cleanup/domain/repositories/cleanup_repository.dart';
+import 'package:mac_clean/core/utils/path_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Records instead of removing: tests never touch the real Trash (RNF21).

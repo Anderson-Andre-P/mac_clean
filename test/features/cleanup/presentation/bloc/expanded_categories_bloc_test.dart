@@ -1,6 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter_app_template/features/cleanup/domain/entities/clean_category.dart';
-import 'package:flutter_app_template/features/cleanup/presentation/bloc/expanded_categories_bloc.dart';
+import 'package:mac_clean/features/cleanup/domain/entities/clean_category.dart';
+import 'package:mac_clean/features/cleanup/presentation/bloc/expanded_categories_bloc.dart';
 
 void main() {
   blocTest<ExpandedCategoriesBloc, ExpandedCategoriesState>(
