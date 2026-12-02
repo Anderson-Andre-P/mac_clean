@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "browser-caches",
+      "category": "browserCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Recriado pelo navegador. Senhas, cookies e histórico ficam.",
+        "en": "Recreated by the browser. Passwords, cookies and history stay."
+      },
+      "paths": [
+        "~/Library/Caches/Google/Chrome",
+        "~/Library/Application Support/Google/Chrome/*/Code Cache",
+        "~/Library/Application Support/Google/Chrome/*/GPUCache"
+      ],
+      "closeApps": ["com.google.Chrome"]
+    },
+    {
+      "id": "safari-cache",
+      "category": "browserCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Recriado pelo Safari. Senhas, cookies e histórico ficam.",
+        "en": "Recreated by Safari. Passwords, cookies and history stay."
+      },
+      "paths": ["~/Library/Caches/com.apple.Safari"],
+      "closeApps": ["com.apple.Safari"]
+    },
+    {
+      "id": "firefox-cache",
+      "category": "browserCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Recriado pelo Firefox. Senhas, cookies e histórico ficam.",
+        "en": "Recreated by Firefox. Passwords, cookies and history stay."
+      },
+      "paths": ["~/Library/Caches/Firefox"],
+      "closeApps": ["org.mozilla.firefox"]
+    },
+    {
+      "id": "npm-cache",
+      "category": "devCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Pacotes que o npm baixa de novo quando precisar.",
+        "en": "Packages npm downloads again when needed."
+      },
+      "paths": ["~/.npm/_cacache"]
+    },
+    {
+      "id": "cocoapods-cache",
+      "category": "devCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Pods que o CocoaPods baixa de novo quando precisar.",
+        "en": "Pods CocoaPods downloads again when needed."
+      },
+      "paths": ["~/Library/Caches/CocoaPods"]
+    },
+    {
+      "id": "app-caches",
+      "category": "appCaches",
+      "risk": "green",
+      "reasons": {
+        "pt": "Arquivos que o app recria quando abre.",
+        "en": "Files the app recreates when it opens."
+      },
+      "paths": ["~/Library/Caches/*"],
+      "excludes": ["com.apple.*", "Google", "Firefox", "CocoaPods", "Homebrew", "Yarn", "pip", "JetBrains", "ms-playwright*", "CloudKit", "com.macclean.*"]
+    },
+    {
+      "id": "logs",
+      "category": "logs",
+      "risk": "green",
+      "reasons": {
+        "pt": "Registros antigos de apps.",
+        "en": "Old app logs."
+      },
+      "paths": ["~/Library/Logs/*"],
+      "excludes": ["DiagnosticReports"]
+    }
+  ]
+}
