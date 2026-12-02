@@ -1,7 +1,36 @@
 import Cocoa
 import FlutterMacOS
+import Quartz
 
-class MainFlutterWindow: NSWindow {
+class MainFlutterWindow: NSWindow, QLPreviewPanelDataSource {
+  private var previewURL: URL?
+
+  /// Quick Look on one file, without opening it.
+  func preview(_ url: URL) {
+    previewURL = url
+    guard let panel = QLPreviewPanel.shared() else { return }
+    panel.makeKeyAndOrderFront(nil)
+    if panel.dataSource === self { panel.reloadData() }
+  }
+
+  override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
+
+  override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
+    panel.dataSource = self
+  }
+
+  override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
+    panel.dataSource = nil
+  }
+
+  func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int {
+    previewURL == nil ? 0 : 1
+  }
+
+  func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> QLPreviewItem! {
+    previewURL as NSURL?
+  }
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     self.contentViewController = flutterViewController
@@ -70,6 +99,15 @@ enum SystemChannel {
           return
         }
         NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+        result(nil)
+      case "quickLook":
+        guard let path = call.arguments as? String, FileManager.default.fileExists(atPath: path),
+          let window = NSApp.windows.first(where: { $0 is MainFlutterWindow }) as? MainFlutterWindow
+        else {
+          result(FlutterError(code: "bad_args", message: nil, details: nil))
+          return
+        }
+        window.preview(URL(fileURLWithPath: path))
         result(nil)
       case "pickFolder":
         let panel = NSOpenPanel()
