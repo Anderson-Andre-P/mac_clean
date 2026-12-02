@@ -12,6 +12,12 @@ abstract final class HomeStrings {
     'Instaladores',
     'Downloads',
   ];
-  static const devTabs = ['Caches', 'Projetos', 'APKs', 'Emuladores'];
+  static const devTabs = [
+    'Caches',
+    'Projetos',
+    'APKs',
+    'Emuladores',
+    'Simuladores',
+  ];
   static const settings = 'Configurações';
 }

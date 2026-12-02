@@ -12,5 +12,6 @@ abstract final class AppRoutes {
   static const devProjects = '/dev/projetos';
   static const devPackages = '/dev/pacotes';
   static const devEmulators = '/dev/emuladores';
+  static const devSimulators = '/dev/simuladores';
   static const settings = '/configuracoes';
 }

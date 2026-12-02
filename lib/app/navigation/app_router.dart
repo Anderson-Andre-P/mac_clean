@@ -80,6 +80,7 @@ abstract final class AppRouter {
               _inventory(AppRoutes.devProjects, InventoryKind.projects),
               _inventory(AppRoutes.devPackages, InventoryKind.packages),
               _inventory(AppRoutes.devEmulators, InventoryKind.emulators),
+              _inventory(AppRoutes.devSimulators, InventoryKind.simulators),
             ]),
           ),
           _branch(

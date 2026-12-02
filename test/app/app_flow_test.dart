@@ -131,6 +131,7 @@ void main() {
       HomeStrings.devTabs[1]: InventoryKind.projects,
       HomeStrings.devTabs[2]: InventoryKind.packages,
       HomeStrings.devTabs[3]: InventoryKind.emulators,
+      HomeStrings.devTabs[4]: InventoryKind.simulators,
     };
     for (final MapEntry(key: tab, value: kind) in kinds.entries) {
       if (kind == InventoryKind.projects) {
