@@ -14,7 +14,8 @@ class TabbedSection extends StatelessWidget {
     required this.child,
   });
 
-  final List<String> labels;
+  /// Read on every build: the language may change.
+  final List<String> Function() labels;
   final int selected;
   final ValueChanged<int> onSelected;
   final Widget child;
@@ -30,7 +31,7 @@ class TabbedSection extends StatelessWidget {
             vertical: AppSpacing.sm,
           ),
           child: AppTabs(
-            tabs: [for (final label in labels) AppTab(label: label)],
+            tabs: [for (final label in labels()) AppTab(label: label)],
             selected: selected,
             onChanged: onSelected,
           ),

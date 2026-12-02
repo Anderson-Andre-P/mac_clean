@@ -58,7 +58,7 @@ abstract final class AppRouter {
             ),
           ),
           _branch(
-            _tabs(HomeStrings.fileTabs, [
+            _tabs(() => HomeStrings.fileTabs, [
               _inventory(AppRoutes.largeFiles, InventoryKind.largeFiles),
               _inventory(AppRoutes.duplicates, InventoryKind.duplicates),
               _inventory(AppRoutes.installers, InventoryKind.installers),
@@ -75,7 +75,7 @@ abstract final class AppRouter {
             ),
           ),
           _branch(
-            _tabs(HomeStrings.devTabs, [
+            _tabs(() => HomeStrings.devTabs, [
               _cleanup(AppRoutes.devCaches, CleanupScope.dev),
               _inventory(AppRoutes.devProjects, InventoryKind.projects),
               _inventory(AppRoutes.devPackages, InventoryKind.packages),
@@ -97,16 +97,18 @@ abstract final class AppRouter {
   static StatefulShellBranch _branch(RouteBase route) =>
       StatefulShellBranch(routes: [route]);
 
-  static RouteBase _tabs(List<String> labels, List<RouteBase> pages) =>
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => TabbedSection(
-          labels: labels,
-          selected: shell.currentIndex,
-          onSelected: shell.goBranch,
-          child: shell,
-        ),
-        branches: [for (final page in pages) _branch(page)],
-      );
+  static RouteBase _tabs(
+    List<String> Function() labels,
+    List<RouteBase> pages,
+  ) => StatefulShellRoute.indexedStack(
+    builder: (context, state, shell) => TabbedSection(
+      labels: labels,
+      selected: shell.currentIndex,
+      onSelected: shell.goBranch,
+      child: shell,
+    ),
+    branches: [for (final page in pages) _branch(page)],
+  );
 
   static GoRoute _cleanup(String path, CleanupScope scope) => GoRoute(
     path: path,

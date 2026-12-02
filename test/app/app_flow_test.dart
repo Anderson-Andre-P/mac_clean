@@ -3,6 +3,8 @@ import 'package:mac_clean/app/app.dart';
 import 'package:mac_clean/app/navigation/app_router.dart';
 import 'package:mac_clean/core/constants/keys/storage_keys.dart';
 import 'package:mac_clean/core/di/injection_container.dart';
+import 'package:mac_clean/core/l10n/l10n.dart';
+import 'package:mac_clean/core/l10n/language/language_bloc.dart';
 import 'package:mac_clean/core/system/disk_usage_probe.dart';
 import 'package:mac_clean/core/theme/app_tokens.dart';
 import 'package:mac_clean/core/widgets/app_switch.dart';
@@ -49,6 +51,8 @@ Future<void> _start(WidgetTester tester, {bool firstRun = false}) async {
       _ => null,
     },
   );
+  tester.platformDispatcher.localeTestValue = const Locale('pt', 'BR');
+  addTearDown(tester.platformDispatcher.clearLocaleTestValue);
   await sl.reset();
   await setupDependencies();
   await sl.unregister<DiskUsageProbe>();
@@ -64,7 +68,45 @@ Future<void> _openSettings(WidgetTester tester) async {
 }
 
 void main() {
-  tearDown(() => sl.reset());
+  tearDown(() async {
+    L10n.use(L10n.supported.first);
+    await sl.reset();
+  });
+
+  testWidgets('the language changes every open screen at once', (t) async {
+    await _start(t);
+    await t.tap(find.text('Arquivos'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Duplicados').first);
+    await t.pumpAndSettle();
+    await _openSettings(t);
+    await t.tap(find.byKey(const ValueKey(AppLanguage.english)));
+    await t.pumpAndSettle();
+    expect(find.text('APPEARANCE'), findsOneWidget);
+    expect(find.text('Cleanup'), findsOneWidget);
+    await t.tap(find.text('Files'));
+    await t.pumpAndSettle();
+    // Still on the tab it was left on, now in English.
+    expect(find.textContaining('Identical files'), findsOneWidget);
+    expect(find.text('Installers'), findsOneWidget);
+    await t.tap(find.text('Cleanup'));
+    await t.pumpAndSettle();
+    expect(find.text('400 GB used of 494 GB'), findsOneWidget);
+    await _openSettings(t);
+    await t.tap(find.byKey(const ValueKey(AppLanguage.system)));
+    await t.pumpAndSettle();
+    expect(find.text('APARÊNCIA'), findsOneWidget);
+  });
+
+  testWidgets('without a choice it follows macOS', (t) async {
+    await _start(t);
+    t.platformDispatcher.localesTestValue = const [Locale('de')];
+    t.platformDispatcher.localeTestValue = const Locale('de');
+    addTearDown(t.platformDispatcher.clearLocalesTestValue);
+    t.binding.handleLocaleChanged();
+    await t.pumpAndSettle();
+    expect(find.text('Cleanup'), findsOneWidget);
+  });
 
   testWidgets('opens on the cleanup home with the disk of the Mac', (t) async {
     await _start(t);
@@ -147,9 +189,11 @@ void main() {
     expect(find.text(SpaceMapStrings.title), findsOneWidget);
   });
 
-  testWidgets('settings fits the smallest window', (t) async {
+  testWidgets('settings fits the smallest window, in English too', (t) async {
     await _start(t);
     await _openSettings(t);
+    await t.tap(find.byKey(const ValueKey(AppLanguage.english)));
+    await t.pumpAndSettle();
     t.view.physicalSize = minWindow;
     t.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(t.platformDispatcher.clearAllTestValues);
