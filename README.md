@@ -35,6 +35,8 @@ Cor do badge: 1d4fc4
   <a href="https://github.com/Anderson-Andre-P" target="_blank">Author</a>
 </p>
 
+<p align="center"><b>English</b> &#xa0; | &#xa0; <a href="README-pt-BR.md">Português (Brasil)</a></p>
+
 ## Demo
 
 ![Home](docs/screenshots/home.png)
